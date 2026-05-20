@@ -1046,7 +1046,7 @@ Already have an experiment plan (from Workflow 1 or your own)? `/experiment-brid
 
 > **"Turn my research narrative into a submission-ready PDF."** Requires a local LaTeX environment — see [Prerequisites](#prerequisites).
 
-1. 📝 **Narrate** — write `NARRATIVE_REPORT.md` (claims, experiments, results, figure descriptions); see [`templates/NARRATIVE_REPORT_TEMPLATE.md`](templates/NARRATIVE_REPORT_TEMPLATE.md)
+1. 📝 **Narrate** — `/narrative-bridge` auto-synthesizes `NARRATIVE_REPORT.md` from Workflow 2 outputs (`review-stage/AUTO_REVIEW.md` + `CLAIMS_FROM_RESULTS.md` + `figures/`), or write it manually using [`templates/NARRATIVE_REPORT_TEMPLATE.md`](templates/NARRATIVE_REPORT_TEMPLATE.md)
 2. 🧭 **Plan** — `/paper-plan` builds the claims-evidence matrix + section plan
 3. 📊 **Figures** — `/paper-figure` generates data-driven plots and comparison tables from JSON/CSV
 4. ✍️ **Write** — `/paper-write` produces section-by-section LaTeX
@@ -1056,7 +1056,7 @@ Already have an experiment plan (from Workflow 1 or your own)? `/experiment-brid
 To review a paper against local source files, run [`/citation-audit --local-sources <manifest.json>`](skills/citation-audit/SKILL.md#step-25-build-local-citation-evidence-packets-opt-in). The preflight pairs citation contexts with source identity findings and file hashes before the reviewer checks each claim.
 
 <details>
-<summary><b>Show W3 architecture diagram and exact writing flow</b> — NARRATIVE_REPORT → /paper-plan → /paper-figure → /paper-write → /paper-compile → improvement loop</summary>
+<summary><b>Show W3 architecture diagram and exact writing flow</b> — /narrative-bridge → /paper-plan → /paper-figure → /paper-write → /paper-compile → improvement loop</summary>
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -1084,7 +1084,7 @@ To review a paper against local source files, run [`/citation-audit --local-sour
 │   └──────────────────────────────────────────────────┘       │
 │                                                               │
 │   Typical flow:                                               │
-│   1. Write NARRATIVE_REPORT.md (from Workflow 2 results)      │
+│   1. /narrative-bridge (synthesize NARRATIVE from W2 outputs) │
 │   2. /paper-plan (claims-evidence matrix + section plan)      │
 │   3. /paper-figure (comparison tables, training curves, etc.) │
 │   4. /paper-write (section-by-section LaTeX generation)       │
@@ -1095,7 +1095,7 @@ To review a paper against local source files, run [`/citation-audit --local-sour
 
 </details>
 
-**Skills involved:** `paper-plan` + `paper-figure` + `paper-write` + `paper-compile` + `auto-paper-improvement-loop` + (post-acceptance) `paper-poster-html` + `paper-slides`
+**Skills involved:** `narrative-bridge` + `paper-plan` + `paper-figure` + `paper-write` + `paper-compile` + `auto-paper-improvement-loop` + (post-acceptance) `paper-poster-html` + `paper-slides`
 
 > **One-command shortcut:** `/paper-writing "NARRATIVE_REPORT.md"` runs this entire workflow automatically.
 
