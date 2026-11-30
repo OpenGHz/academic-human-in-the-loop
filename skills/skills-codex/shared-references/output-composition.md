@@ -91,7 +91,7 @@ An orchestrator that wants folding:
 ## Relationship to the other output protocols
 
 - [`output-versioning.md`](output-versioning.md) — *how* to write a file you do write
-  (timestamp + fixed-name copy). Composition decides *whether* a sub-skill writes a
+  (fixed name; archive the replaced version when git doesn't hold it). Composition decides *whether* a sub-skill writes a
   standalone file at all.
 - [`output-manifest.md`](output-manifest.md) — only maintain a manifest above the
   artifact threshold; below it the manifest is itself duplication.

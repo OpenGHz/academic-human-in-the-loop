@@ -602,7 +602,7 @@ elif research-wiki/ exists AND [ -z "$WIKI_SCRIPT" ]:
 
 > Follow these shared protocols for all output files:
 > - **[Output Composition Protocol](../shared-references/output-composition.md)** — see composed-mode note below
-> - **[Output Versioning Protocol](../shared-references/output-versioning.md)** — write timestamped file first, then copy to fixed name
+> - **[Output Versioning Protocol](../shared-references/output-versioning.md)** — write the fixed name; if git doesn't hold the version being replaced, archive it to `.aris/history/` first
 > - **[Output Manifest Protocol](../shared-references/output-manifest.md)** — maintain `MANIFEST.md` only above the 15-artifact threshold (not "log every output")
 > - **[Output Language Protocol](../shared-references/output-language.md)** — respect the project's language setting
 

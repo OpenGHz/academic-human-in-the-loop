@@ -37,7 +37,7 @@ figures/*.json (if any)                                                         
 - **TARGET_VENUE = (unset)** — Fills the `## Target Venue` section and informs the title. Taken from `— venue:`; if absent, ask the user (supported list per `/paper-plan`). No default: `/paper-plan` and `/paper-writing` treat `## Target Venue` as the user's choice, so never write a guessed venue there.
 - **REVIEW = true** — Run a single fresh-agent Codex review pass over the synthesized narrative for fabrication / overclaim / unsourced numbers. Set `false` to skip.
 - **TEMPLATE_PATH = `templates/NARRATIVE_REPORT_TEMPLATE.md`** — Canonical schema. Fall back chain: `.aris/templates/NARRATIVE_REPORT_TEMPLATE.md` → `$ARIS_REPO/templates/NARRATIVE_REPORT_TEMPLATE.md` (`$ARIS_REPO` from the environment, or auto-resolved from `.aris/installed-skills-codex.txt` per `../shared-references/integration-contract.md` §2).
-- **OUTPUT_PATH = `NARRATIVE_REPORT.md`** — Project root (where `/paper-plan` looks). Timestamped copy lives alongside it.
+- **OUTPUT_PATH = `NARRATIVE_REPORT.md`** — Project root (where `/paper-plan` looks).
 - **NO_FABRICATION = true** — Every number, claim, and figure description must trace to an input file. When evidence is missing, emit `<!-- DATA_NEEDED: ... -->` markers instead of inventing content. Do not override.
 
 > 💡 Override: `/narrative-bridge — venue: NeurIPS, review: false`
@@ -64,7 +64,7 @@ If neither holds (no narrative, no W2 outputs) — do not invent a narrative. As
 ## Output Protocols
 
 > Follow these shared protocols for all output files:
-> - **[Output Versioning Protocol](../shared-references/output-versioning.md)** — write `NARRATIVE_REPORT_{YYYYMMDD_HHmmss}.md` first, then copy to `NARRATIVE_REPORT.md`
+> - **[Output Versioning Protocol](../shared-references/output-versioning.md)** — write `NARRATIVE_REPORT.md`; if git doesn't hold the version being replaced, archive it to `.aris/history/` first
 > - **[Output Manifest Protocol](../shared-references/output-manifest.md)** — log both files to `MANIFEST.md` under stage `paper-writing`
 > - **[Output Language Protocol](../shared-references/output-language.md)** — respect the project's language setting (NARRATIVE itself can be Chinese; downstream `/paper-write` re-renders LaTeX in English regardless)
 > - **[Citation Discipline](../shared-references/citation-discipline.md)** — every numeric claim cites its source file path
@@ -228,8 +228,8 @@ Save the trace per `shared-references/review-tracing.md` (Policy C — never sil
 
 ### Phase 5: Write & Manifest
 
-1. Write timestamped: `NARRATIVE_REPORT_{YYYYMMDD_HHmmss}.md` at project root.
-2. Copy to `NARRATIVE_REPORT.md` (the fixed name `/paper-plan` reads).
+1. If `NARRATIVE_REPORT.md` already exists, archive it unless git holds that version ([Before Overwriting a File](../shared-references/output-versioning.md#before-overwriting-a-file)).
+2. Write `NARRATIVE_REPORT.md` at project root (the fixed name `/paper-plan` reads).
 3. **Scaffold `PAPER_PREFERENCES.md` at paper directory root if it does not exist**, with just frontmatter and a stub comment (no bullets). This gives the user a discoverable place to drop standing orders before downstream skills start asking. Skip the scaffold if the file already exists. Template:
    ```markdown
    ---
