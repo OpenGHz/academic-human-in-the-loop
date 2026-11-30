@@ -1,4 +1,4 @@
-# Venue Checklists for ICLR, NeurIPS, ICML, and CoRL
+# Venue Checklists for ICLR, NeurIPS, ICML, CoRL, and RSS
 
 Use this reference near the end of `paper-plan` and during the final checks in `paper-write`.
 
@@ -90,6 +90,106 @@ Final-check implications:
 - Confirm video / supplementary materials are referenced in the paper and prepared.
 - Verify hardware experiments (or sim justification) are discussed with enough detail to reproduce.
 - Confirm at least one task-generalization or cross-scene result is reported.
+
+## RSS (Robotics: Science and Systems)
+
+Checked 2026-11-29 against roboticsconference.org: the RSS 2027 *Call for Papers*, *Author FAQ* and *Reviewer Guidelines*, and the official LaTeX template. RSS 2027 replaced the single-deadline submission and rebuttal with a two-stage process, so rules remembered from RSS 2026 or earlier do not carry over. Re-check the site before each deadline.
+
+RSS papers are typeset with `IEEEtran`, but RSS is not an IEEE venue. The IEEE rules (`\cite{}` only, references counted) and the IROS / ICRA rules do not apply: RSS cites with natbib, excludes references from the Stage 2 page limit, and forbids the RAS margin overrides.
+
+Timeline (all deadlines 11:59pm AoE):
+
+| Date | Step |
+|---|---|
+| 2026-12-04 | Stage 1: Extended Abstract deadline |
+| 2027-02-05 | Decision Stage 1: reject, or invitation to rebuttal with a Metareview |
+| 2027-02-12 | Rebuttal deadline |
+| 2027-02-26 | Decision Stage 2: reject, or invitation to execute an Extension Charter |
+| 2027-04-16 | Stage 2: final paper deadline |
+| 2027-04-19 | Supplementary material deadline |
+| 2027-04-30 | Acceptance notification |
+| 2027-05-14 | Camera-ready deadline |
+| 2027-07-06 to 07-11 | Conference in Athens, Greece |
+
+**Which stage to write.** `RSS_STAGE = 1` (the Extended Abstract) unless the user says Stage 2 or supplies the Metareview or Extension Charter. Record the stage on the `**Venue**` line of `PAPER_PLAN.md`, e.g. `RSS (Stage 1)`.
+
+Format (both stages):
+
+- **Use the RSS class unmodified.** Start from `paper-write/templates/rss/rss2027.tex` and copy the `IEEEtran.cls` next to it. That class is V1.7a, the one in the official RSS template. Do not substitute `templates/IEEEtran.cls` (V1.8b): it places the text block about 7pt lower. The CFP says: "Do not modify the formatting provided in the templates. Any change to font sizes, page dimensions, line spacing, etc. may result in a Desk Rejection". So do not add the RAS margin overrides, `\pdfminorversion=4` or the sentence-case table-caption override, and never fit the page limit by shrinking fonts, spacing or margins.
+- **Citations: natbib with numbers.** Load `\usepackage[numbers]{natbib}` and use `\bibliographystyle{plainnat}`. Use `\citet{}` when the authors are the subject ("Kalman [1] showed ...") and `\citep{}` or `\cite{}` for a bracketed number.
+- **No page numbers and no extra marks.** The CFP says: "Please do not include any additional markings such as 'Draft' or 'To appear in …' on the pages, and make sure your paper does not contain page numbers." IEEEtran's conference mode prints no page numbers.
+- **PDF with Type 1 fonts.** The main file must be a PDF that "only contains Type-1 fonts (and Embedded True Type fonts if prepared under Word)". Check with `pdffonts`; fix Type 3 fonts from matplotlib as described in `camera-ready-prep/references/ras-papercept.md`.
+- **No keyword block.** The RSS template has none, so do not add `\begin{IEEEkeywords}`.
+- **OpenReview.** Submission and review run on OpenReview (`roboticsfoundation.org/RSS/2027/Conference`). Every author needs a profile. The CFP warns that profiles "created without an institutional email will go through a moderation process that can take up to two weeks". Tell the user if the deadline is closer than that.
+
+Anonymity (both stages; violations are desk-rejected):
+
+- Use the template byline: "Author Names Omitted for Anonymous Review. Paper-ID [...]". OpenReview assigns the Paper-ID.
+- Names and affiliations may appear only in the References section.
+- Leave out acknowledgments to people or funding agencies.
+- Add no links to external websites, such as YouTube, GitHub or institute pages. The CFP adds: "We recommend avoiding links even if they are anonymous." Links may be added in the camera-ready version. The CFP does not mention DOI or publisher links inside bibliography entries, which the official template encourages; they do not identify the authors. Our reading, not stated by RSS: keep those, and add no other links.
+- Anonymize the PDF metadata. The template sets `pdfauthor={}`; check that `pdfinfo main.pdf` shows no Author.
+- Make self-citations "indistinguishable from citations of others": write "In previous work [x]", never "In our earlier work".
+- Keep logos and lab names out of figures and text ("The experimental equipment ...", not "The University of XYZ's Robby the Robot ...").
+- Preprints such as arXiv are allowed and need not be cited. Advertising one during review risks revealing the authors to reviewers.
+
+Stage 1 (Extended Abstract) — planning implications:
+
+- **Length: 5 + 1 pages.** At most 5 pages of content and 1 page of references, 6 pages in total. An appendix inside the PDF counts toward the 5 content pages (FAQ 3). Reviewers do not consider anything beyond the 6 pages: no supplementary material is accepted at this stage, and websites, external videos and code repositories do not count toward the decision (FAQ 4). Everything needed to judge the paper must be in the PDF.
+- **A semi-complete paper, not a position paper.** The CFP says: "while the problem statement, hypotheses, and methodology must be fully fleshed out, it is expected that experiments or empirical validations will be missing or preliminary." The paper must also lay out "the insights to be gained (even in the event of negative results)".
+- **State testable hypotheses.** They may be empirical. FAQ 1 gives two examples: "tactile feedback reduces insertion failures under pose uncertainty of ±5 mm" and "policy success scales with demonstration diversity rather than demonstration count". Explain the design choices in the system or experiments and the hypothesis behind each one.
+- **Plan the experiments as tests of the hypotheses.** For each hypothesis, give the experiment, the metric, the result that would support it and the result that would falsify it. This is what reviewers score as Feasibility of Conclusion (see the reviewer form below).
+- **Cite only directly related work.** The CFP says the related work "should cite only literature directly tied to the paper's central problem and novelty. Reviewers will evaluate citations based on direct relevance rather than comprehensiveness at this stage." The bibliography must also fit on one page. Therefore `/paper-writing` does not apply its `MIN_REFERENCES` floor at Stage 1.
+- **Distill a finished paper; do not compress it.** FAQ 6: "Rather than trying to compress every single result and ablation into 5 pages, focus on clearly articulating your problem statement, your hypotheses, and your core methodology." Keep the strongest key results. Choosing what to drop is the author's decision: propose a cut list instead of deleting results yourself. The Extension Charter may require "new or different experiments" regardless of the results already prepared.
+- **No concurrent submission, even for a few days.** The Stage 1 paper "still constitutes a formal submission for peer review" (FAQ 7). Withdraw it from any other venue before submitting to RSS. Workshops without published proceedings and preprints are the exceptions.
+- **The author list is fixed at Stage 1.** Adding, removing or reordering authors before Stage 2 needs Program Chair approval, and an addition is approved only when the Extension Charter work justifies it.
+
+Reviewer form (Reviewer Guidelines; use it for self-review and mock reviews):
+
+- **Value of Hypothesis**, scored 1–4: Limited Interest, Possibly Interesting, Interesting, Strongly Interesting. The reviewer justifies the score and may propose variations on the hypothesis statement.
+- **Feasibility of Conclusion**, scored 1–4: Weak, Limited, Good, Very Strong. It asks whether "the planned experimental evaluation is likely to provide support or falsification of the hypothesis and whether there is a clear plan on how this will be executed and interpreted into a conclusion."
+- **Extension Charter**: the actions the reviewer wants the AC to require. "'negative' results are valued equally with positive ones."
+- **Confidential comments**. Reviewers must flag hallucinated references and rule violations such as broken anonymity.
+- When `/research-review` or `/auto-review-loop` reviews an RSS Stage 1 paper, have the reviewer fill in this form instead of giving a 1–10 accept score.
+
+Rebuttal (2027-02-05 to 02-12):
+
+- Only papers invited to rebuttal at Decision Stage 1 take part. Each receives a Metareview that lists "the required clarifications, evaluations, and methodological extensions required for the final paper". The ACs then revise it into the Extension Charter based on the response, and a paper can still be rejected at Decision Stage 2.
+- The final decision assesses "whether the authors faithfully executed the pre-negotiated Extension Charter" (FAQ 8). So the rebuttal is where the Charter is negotiated: say which requested items are infeasible by 2027-04-16 and propose feasible alternatives.
+- RSS will publish a rebuttal template "in due course"; it was not yet available on 2026-11-29.
+
+Stage 2 (final submission):
+
+- **Length: at most 8 pages, excluding references.** The CFP does not say whether an appendix inside the PDF counts. ARIS counts it and moves proofs and extra results to the supplementary ZIP.
+- **Execute every Charter item.** "Before final acceptance, the Program Committee will review the final submissions to ensure that the Charter was followed and that scientifically valuable insights were achieved." `/camera-ready-prep` turns the Charter into a checklist (see its `references/rss.md`).
+- **Write the complete related work now.** The CFP expects "a complete, comprehensive related work section" at Stage 2, and the `MIN_REFERENCES` floor applies again.
+- **A falsified hypothesis is a result only with discriminating experiments.** "Submissions will not be rejected for yielding negative experimental results." But FAQ 2 says low performance alone is not a negative result: state the candidate explanations for the failure and run experiments, such as targeted ablations, that tell them apart.
+- **Supplementary material: one ZIP of at most 100 MB, due 2027-04-19.** Reviewers are "not obligated to read or consider" it. The 100 MB covers the whole ZIP, so leave room beside a `/paper-video` export for anything else in it. It must be anonymous too.
+
+AI use and citations (both stages):
+
+- LLMs are permitted. Disclosing their use is "not mandatory" but "highly encouraged".
+- "papers with 'hallucinated' citations or references will be desk-rejected (automated checks will be performed to validate this)." Run `/citation-audit` before each submission and fix every reference it cannot verify.
+
+Final-check implications (Stage 1):
+
+- `main.log` shows `Document Class: IEEEtran 2007/03/05 V1.7a`, and the preamble has no format overrides.
+- The PDF has at most 6 pages. The content, including any appendix, ends by page 5, and the references fill no more than one page.
+- The Introduction states the hypotheses, and each experiment (planned or preliminary) names the hypothesis it tests and the outcome that would falsify it.
+- Nothing identifies the authors: the byline is the template's anonymous line, `pdfinfo` shows no Author, there are no acknowledgments, no links outside the bibliography, no logos and no first-person self-citations.
+- No page numbers or "Draft" marks appear, and `pdffonts` lists no Type 3 fonts.
+- `/citation-audit` passes.
+- The paper is not under review anywhere else.
+
+Final-check implications (Stage 2):
+
+- At most 8 pages excluding references, in the unmodified RSS class.
+- Every Extension Charter item maps to a section, table or figure that addresses it.
+- The related work is complete, and `/citation-audit` passes.
+- The supplementary ZIP is at most 100 MB and anonymous.
+- Any author-list change since Stage 1 has Program Chair approval.
+
+Camera-ready (due 2027-05-14): the site published no camera-ready instructions as of 2026-11-29. From the CFP: restore the authors and acknowledgments, and links to external resources may now be added. Reviews of accepted papers, and the names of their reviewers and chairs, become public.
 
 ## IROS / ICRA preferences (robotics IEEE_CONF)
 

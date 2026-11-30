@@ -15,7 +15,7 @@ Compile the LaTeX paper and fix any issues: **$ARGUMENTS**
 - **ENGINE = `pdflatex`** — LaTeX engine. Options: `pdflatex` (default), `xelatex` (for CJK/custom fonts), `lualatex`.
 - **MAX_COMPILE_ATTEMPTS = 3** — Maximum attempts to fix errors and recompile.
 - **PAPER_DIR = `paper/`** — Directory containing LaTeX source files.
-- **MAX_PAGES** — Page limit. ML conferences: main body to Conclusion end (excluding references & appendix). ICLR=9, NeurIPS=9, ICML=8. **IEEE venues: references ARE included in page count.** IEEE journal ≈ 12-14 pages, IEEE conference ≈ 5-8 pages (all inclusive). **RA-L: MAX_PAGES = 8** by default (all inclusive); use 6 or 7 only if the user explicitly asks, and do not shrink an RA-L paper of ≤ 8 pages to 6 on your own.
+- **MAX_PAGES** — Page limit. ML conferences: main body to Conclusion end (excluding references & appendix). ICLR=9, NeurIPS=9, ICML=8. **IEEE venues: references ARE included in page count.** IEEE journal ≈ 12-14 pages, IEEE conference ≈ 5-8 pages (all inclusive). **RSS: Stage 1 = 5 content pages + 1 page of references (6 in total; an appendix counts toward the 5); Stage 2 = 8 pages excluding references.** **RA-L: MAX_PAGES = 8** by default (all inclusive); use 6 or 7 only if the user explicitly asks, and do not shrink an RA-L paper of ≤ 8 pages to 6 on your own.
 
 ## Workflow
 
@@ -178,6 +178,7 @@ This is a quick visual scan, not a full review — the improvement loop does dee
 - [ ] No "[?]" in the PDF (undefined citations — grep the log)
 - [ ] Figures are rendered (not missing image placeholders)
 - [ ] Margins satisfy the venue's print area (required for IEEE_CONF / RAS venues)
+- [ ] **RSS only:** the log shows the RSS class (`Document Class: IEEEtran 2007/03/05 V1.7a`), no page numbers are printed, `pdfinfo main.pdf` shows no Author, and `pdffonts main.pdf` lists no Type 3 fonts. Skip the margin check: the unmodified RSS class is the spec, and the RAS overrides must not be added
 
 ```bash
 # Check for undefined references
@@ -207,6 +208,8 @@ gs -dQUIET -dBATCH -dNOPAUSE -sDEVICE=bbox main.pdf 2>&1 | grep HiResBoundingBox
 **For ML conferences (ICLR/NeurIPS/ICML/CVPR/ACL/AAAI):** Main body = first page through end of Conclusion section (not necessarily §5 — could be §6, §7, or §8 depending on structure). References and appendix are NOT counted.
 
 **For IEEE venues:** The TOTAL page count (including references) must fit within the limit. There is no separate "main body" counting — everything up to and including the references counts.
+
+**For RSS** (see the RSS section of `../shared-references/venue-checklists.md`): **Stage 1** allows at most 6 pages in total. The content, including any appendix, must end by page 5, and the references must end by page 6. **Stage 2** counts up to the start of the references, with a limit of 8 pages. RSS is not an IEEE venue, although it uses `IEEEtran`.
 
 **Precise check using `pdftotext`:**
 ```bash
@@ -298,7 +301,7 @@ keeps the `.bbl`, and proves the package stands alone via a clean-room recompile
 - **Don't suppress warnings** — report them, let the user decide
 - **If LaTeX is not installed**, provide clear installation instructions rather than failing silently
 - **Font embedding is critical** — some venues reject PDFs with non-embedded fonts
-- **Page count rules differ by venue** — ML conferences: main body to Conclusion (refs excluded). **IEEE venues: total pages including references.**
+- **Page count rules differ by venue** — ML conferences: main body to Conclusion (refs excluded). **IEEE venues: total pages including references.** **RSS: Stage 1 = 5 + 1 pages, Stage 2 = 8 pages excluding references.**
 
 ## Common Venue Requirements
 
