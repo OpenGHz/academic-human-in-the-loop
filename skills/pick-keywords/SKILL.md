@@ -12,7 +12,7 @@ Suggest paper keywords for: **$ARGUMENTS**
 ## Constants
 
 - **REVIEWER_MODEL = `gpt-5.5`** — Model used via Codex MCP for a second opinion on the shortlist. Must be an OpenAI model.
-- **DEFAULT_VENUE = `ICLR`** — Fallback if neither `— venue:` nor the input document declares one.
+- **TARGET_VENUE = (unset)** — No default; resolved in [Venue Resolution](#venue-resolution). Keywords from the wrong venue's vocabulary are wrong, so never fall back to a guessed venue.
 - **N_KEYWORDS_MIN = 3, N_KEYWORDS_MAX = 5** — Standard for both PMLR (CoRL) and most IEEE venues. **ICRA 2027 exception: exactly 3 keywords, one per priority tier (1, 2, 3).** **RA-L: 2–5 keywords, the first two from the RA-L list.** Check the venue-specific rules below.
 
 ## Inputs (auto-detect, first hit wins)
@@ -26,7 +26,7 @@ If none of these exist, ask the user for a one-paragraph description of the pape
 
 ## Venue Resolution
 
-Priority: `— venue:` CLI arg > input document's `## Target Venue` section > `DEFAULT_VENUE`. Parse case-insensitively; strip year suffix (`"ICRA 2026"` → `IEEE_CONF` with robotics flag; `"CoRL 2026"` → `CORL`). **RA-L exception:** `paper-plan` and `paper-write` draft RA-L papers as `IEEE_CONF`, so match the raw venue string first: `RA-L`, `RAL` or "Robotics and Automation Letters" resolves to `RAL_CONTROLLED`, whatever the template.
+Priority: `— venue:` CLI arg > the `**Venue**` line of `PAPER_PLAN.md` > the `## Target Venue` section of the input document (`NARRATIVE_REPORT.md` / `STORY.md`) > ask the user (`AskUserQuestion`) and wait for the answer. Never pick one yourself, even if you say which one you picked. This holds even when the user has told you to keep going without stopping to ask (a standing instruction, a saved preference, `AUTO_PROCEED=true`): a missing venue is missing input, not an approval you may skip. If no one can answer (an unattended phase with no venue handed down), do not guess and do not wait: report `VENUE NOT SPECIFIED — keywords deferred` and stop. Parse case-insensitively; strip year suffix (`"ICRA 2026"` → `IEEE_CONF` with robotics flag; `"CoRL 2026"` → `CORL`). **RA-L exception:** `paper-plan` and `paper-write` draft RA-L papers as `IEEE_CONF`, so match the raw venue string first: `RA-L`, `RAL` or "Robotics and Automation Letters" resolves to `RAL_CONTROLLED`, whatever the template.
 
 Set `VOCABULARY_MODE` from the resolved venue:
 
