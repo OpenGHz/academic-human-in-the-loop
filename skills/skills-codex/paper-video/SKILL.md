@@ -1,7 +1,7 @@
 ---
 name: paper-video
-description: "Produce a paper-submission demonstration video (CoRL / ICRA / RSS / NeurIPS-supp / project-page) under hard size + duration gates. Default target: H.264 MP4, ≤180 s, ≤250 MB (CoRL ceiling). The executor (main Codex agent) plans narration + shot list, ffmpeg assembles raw clips, helper enforces gates, optional zip-package emits the full supplementary bundle. Use when user says \"做 supplementary video\", \"做投稿 demo 视频\", \"CoRL video\", \"demo video\", \"supp 视频\", or wants the recorded experiments turned into a submission-ready clip."
-argument-hint: "[paper-dir-or-raw-clips] [— mode: submission|showcase|teaser] [— venue: CORL|ICRA|RSS|NEURIPS|GENERIC] [— max-mb: N] [— max-seconds: N] [— with-subtitles] [— with-narration]"
+description: "Produce a paper-submission demonstration video (CoRL / ICRA / RSS / RA-L / NeurIPS-supp / project-page) under hard size + duration gates. H.264 MP4 within the target venue's limits (e.g. CoRL ≤250 MB; RA-L one video in a ≤50 MB ZIP); no default venue. The executor (main Codex agent) plans narration + shot list, ffmpeg assembles raw clips, helper enforces gates, optional zip-package emits the full supplementary bundle. Use when user says \"做 supplementary video\", \"做投稿 demo 视频\", \"CoRL video\", \"demo video\", \"supp 视频\", or wants the recorded experiments turned into a submission-ready clip."
+argument-hint: "[paper-dir-or-raw-clips] [— mode: submission|showcase|teaser] [— venue: CORL|ICRA|IROS|RSS|RAL|NEURIPS|GENERIC] [— max-mb: N] [— max-seconds: N] [— with-subtitles] [— with-narration]"
 allowed-tools: Bash(*), Read, Write, Edit, Grep, Glob, spawn_agent
 ---
 
@@ -28,7 +28,7 @@ about right".
 ## Constants
 
 - **DEFAULT_MODE = `submission`** — Three modes governing tone, anonymity, length, and CTA. See **Mode Profiles** below. Override with `— mode:`.
-- **DEFAULT_VENUE = `CORL`** — Determines `MAX_MB` / `MAX_SECONDS` for `submission` mode (other modes default by mode, not venue). Override with `— venue:`.
+- **TARGET_VENUE = (unset)** — No default. Sets `MAX_MB` / `MAX_SECONDS` in `submission` mode; `showcase` and `teaser` use their own mode limits and need no venue. For `submission`, resolve: `— venue:` > the `**Venue**` line of `PAPER_PLAN.md` > the `## Target Venue` section of `NARRATIVE_REPORT.md` > ask the user and wait for the answer. Never pick one yourself, even if you say which one you picked. This holds even when the user has told you to keep going without stopping to ask (a standing instruction, a saved preference, `AUTO_PROCEED=true`): a missing venue is missing input, not an approval you may skip. If no one can answer (an unattended phase with no venue handed down), report `VENUE NOT SPECIFIED — video deferred` and stop. The helper exits with that message when `submission` mode gets no `--venue`.
 - **MAX_MB = 250** — Hard size ceiling. CoRL strict. ICRA/RSS typically ≤100 MB. `showcase` / `teaser` modes target a smaller size (web-friendly).
 - **MAX_SECONDS** — Soft duration ceiling. `submission` → venue cap (CoRL: 180 s "suggested"). `showcase` → 90 s. `teaser` → 45 s. Verified; over-cap is a soft fail.
 - **TARGET_CODEC = `libx264 + aac (faststart)`** — Most-compatible across reviewer players.
@@ -37,7 +37,7 @@ about right".
 - **OUTPUT_DIR = `submission/video/`** — All artifacts land here (named after the most common case — overridable).
 - **SUPPLEMENTARY_DIR = `submission/supplementary/`** — Optional zip bundle root.
 - **NARRATION_LANGUAGE = `English`** — Default. CoRL / ICRA / RSS are English-only. Default narration is **off** for `submission`, **on** for `showcase` / `teaser`; override with `— with-narration` / `— no-narration`.
-- **VENUE_PROFILES** — Built into the helper. CORL: 250 MB / 180 s. ICRA: 100 MB / 180 s. RSS: 100 MB / 300 s. NEURIPS: 100 MB / 600 s. GENERIC: caller-supplied.
+- **VENUE_PROFILES** — Built into the helper. CORL: 250 MB / 180 s. ICRA, IROS: 100 MB / 180 s. RSS: 100 MB / 300 s. NEURIPS, ICLR, ICML, CVPR: 100 MB / 600 s. RAL: 47 MiB / 180 s soft (RA-L allows one video in a single ZIP of at most 50 MB together with `ReadMe.txt` and `Summary.txt`, and sets no maximum duration; the RAS video guidelines say "aim for 1-3 minutes"; checked 2026-11-30). The helper accepts `RA-L`, a year and a parenthetical (`RSS 2027 (Stage 1)` → `RSS`). An unknown venue is an error, not a silent fallback: look up its limits and pass `GENERIC` with explicit `--max-mb` / `--max-seconds` (verify) or `--target-mb` (assemble).
 - **MODE_PROFILES** — Built into the helper. `submission` → use venue limits + anon scan. `showcase` → 100 MB / 90 s, no anon scan. `teaser` → 50 MB / 45 s, no anon scan.
 - **VIDEO_HELPER** — canonical name `paper_video.py`, resolved per
   [`shared-references/integration-contract.md`](../shared-references/integration-contract.md) §2
@@ -140,7 +140,7 @@ Render this checklist explicitly before starting:
 python3 "$VIDEO_HELPER" preflight \
   --workspace . \
   --mode "${MODE:-submission}" \
-  --venue "${VENUE:-CORL}" \
+  --venue "${VENUE:-}" \
   --json-out submission/video/preflight.json
 ```
 
@@ -298,7 +298,7 @@ This is the **blocking gate**. The helper exits non-zero if any gate fails:
 python3 "$VIDEO_HELPER" verify \
   --video submission/video/supplementary.mp4 \
   --mode "${MODE:-submission}" \
-  --venue "${VENUE:-CORL}" \
+  --venue "${VENUE:-}" \
   --manifest submission/video/manifest.json \
   --json-out submission/video/verify.json
 ```
@@ -378,7 +378,7 @@ python3 "$VIDEO_HELPER" package \
   --include submission/video/supplementary.mp4 \
   --include submission/supplementary/ \
   --output submission/supplementary.zip \
-  --max-mb 250 \
+  --venue "${VENUE:-}" \
   --json-out submission/package.json
 ```
 
@@ -393,7 +393,7 @@ Conventional supplementary contents (the executor curates, helper packages):
 
 The helper enforces zip size limits via stored compression for already-
 compressed inputs (`.mp4`, `.png`, `.pdf`) and `deflate` for the rest, and
-fails closed if the bundle exceeds `--max-mb`.
+fails closed if the bundle exceeds the venue's limit (`--venue`; `--max-mb` overrides it; in `submission` mode, giving neither is an error). **RA-L**: the ZIP holds only the one video plus `ReadMe.txt` (minimum requirements, contact information) and `Summary.txt` (contents, usage and value); no supplementary PDF, code or text. During double-anonymous review the contact information must not identify the authors, so ask the user what to put there.
 
 ### Step 8: Reference the Video (Mode-Dependent)
 
