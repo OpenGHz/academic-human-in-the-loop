@@ -163,9 +163,9 @@ seeds from the brief:
    on <YYYY-MM-DD>". The brief is the citable source: cite the brief's path wherever a source
    idea is named (Step 5 template), and keep the raw draft's path out of every generated file,
    since the draft may be private or untracked.
-3. If `idea-stage/IDEA_BRIEF.md` already exists, first save it as
-   `idea-stage/IDEA_BRIEF_<YYYYMMDD_HHmmss>.md`, since the user may have edited it
-   ([`output-versioning.md`](../shared-references/output-versioning.md)).
+3. If `idea-stage/IDEA_BRIEF.md` already exists, archive it before overwriting, since the user
+   may have edited it. Skip the archive when git already holds that version
+   ([`output-versioning.md`](../shared-references/output-versioning.md#before-overwriting-a-file)).
 4. In composed mode (`— composed:`), hand the brief to the orchestrator as a section of its
    canonical report instead of writing the file
    ([`output-composition.md`](../shared-references/output-composition.md)).

@@ -433,7 +433,7 @@ an old report already existing. Traces and reusable pilot artifacts remain.
 See [`output-composition.md`](../shared-references/output-composition.md).
 
 > Follow these shared protocols for all output files:
-> - **[Output Versioning Protocol](../shared-references/output-versioning.md)** — write timestamped file first, then copy to fixed name
+> - **[Output Versioning Protocol](../shared-references/output-versioning.md)** — write the fixed name; if git doesn't hold the version being replaced, archive it to `.aris/history/` first
 > - **[Output Manifest Protocol](../shared-references/output-manifest.md)** — log outputs only above the manifest threshold
 > - **[Output Language Protocol](../shared-references/output-language.md)** — respect the project's language setting
 
