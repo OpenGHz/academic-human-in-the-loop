@@ -15,7 +15,7 @@ Use this skill in two situations:
 
 ## 2. Format (Stage 2 and camera-ready)
 
-- **Use the RSS class unmodified.** Use the `IEEEtran.cls` (V1.7a) in `paper-write/templates/rss/`. The CFP says: "Do not modify the formatting provided in the templates. Any change to font sizes, page dimensions, line spacing, etc. may result in a Desk Rejection". The PaperCept margin overrides, `\pdfminorversion=4` and the table-caption override in `ras-papercept.md` **do not apply to RSS**; do not add them.
+- **Use the RSS class unmodified.** Use the `IEEEtran.cls` (V1.7a) that ships with the `/paper-write` skill, in its `templates/rss/` (in an installed project: `.claude/skills/paper-write/templates/rss/IEEEtran.cls`). The CFP says: "Do not modify the formatting provided in the templates. Any change to font sizes, page dimensions, line spacing, etc. may result in a Desk Rejection". The PaperCept margin overrides, `\pdfminorversion=4` and the table-caption override in `ras-papercept.md` **do not apply to RSS**; do not add them.
 - **No page numbers**, and no marks such as "Draft" or "To appear in …".
 - **Type 1 fonts only.** The CFP requires a PDF that "only contains Type-1 fonts (and Embedded True Type fonts if prepared under Word)". Read literally, a LaTeX paper may contain neither Type 3 nor TrueType fonts. matplotlib with `pdf.fonttype = 42` produces TrueType, so either regenerate the figure with `text.usetex = True` (which yields Type 1) or outline the figure's text with the `FONT_FLATTENER` described in `ras-papercept.md` §1. Check with `pdffonts main.pdf`.
 - **Stage 2 length**: at most 8 pages, excluding references. The CFP does not say whether an appendix inside the PDF counts; ARIS counts it and moves proofs and extra results to the supplementary ZIP.
