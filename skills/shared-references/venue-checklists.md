@@ -121,7 +121,7 @@ Format (both stages):
 - **Citations: natbib with numbers.** Load `\usepackage[numbers]{natbib}` and use `\bibliographystyle{plainnat}`. Use `\citet{}` when the authors are the subject ("Kalman [1] showed ...") and `\citep{}` or `\cite{}` for a bracketed number.
 - **No page numbers and no extra marks.** The CFP says: "Please do not include any additional markings such as 'Draft' or 'To appear in …' on the pages, and make sure your paper does not contain page numbers." IEEEtran's conference mode prints no page numbers.
 - **PDF with Type 1 fonts.** The main file must be a PDF that "only contains Type-1 fonts (and Embedded True Type fonts if prepared under Word)". Check with `pdffonts`; fix Type 3 fonts from matplotlib as described in `camera-ready-prep/references/ras-papercept.md`.
-- **No keyword block.** The RSS template has none, so do not add `\begin{IEEEkeywords}`.
+- **Keywords go in the OpenReview form, not in the PDF.** The submission form has a Keywords field (checked 2026-11-30), but the RSS template has no keyword block, so do not add `\keywords{}` or `\begin{IEEEkeywords}`. Run `/pick-keywords` to choose them.
 - **OpenReview.** Submission and review run on OpenReview (`roboticsfoundation.org/RSS/2027/Conference`). Every author needs a profile. The CFP warns that profiles "created without an institutional email will go through a moderation process that can take up to two weeks". Tell the user if the deadline is closer than that.
 
 Anonymity (both stages; violations are desk-rejected):
@@ -181,6 +181,7 @@ Final-check implications (Stage 1):
 - Nothing identifies the authors: the byline is the template's anonymous line, `pdfinfo` shows no Author, there are no acknowledgments, no links outside the bibliography, no logos and no first-person self-citations.
 - No page numbers or "Draft" marks appear, and `pdffonts` lists no Type 3 fonts.
 - `/citation-audit` passes.
+- Keywords are entered in the OpenReview form, and the PDF has no keyword block.
 - The paper is not under review anywhere else.
 
 Final-check implications (Stage 2):
