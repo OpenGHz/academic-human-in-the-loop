@@ -290,6 +290,7 @@ Save the final outline to `PAPER_PLAN.md` in the project root:
 - **Large file handling**: If the Write tool fails due to file size, immediately retry using Bash (`cat << 'EOF' > file`) to write in chunks. Do NOT ask the user for permission — just do it silently.
 
 - **Do NOT generate author information** — leave author block as placeholder or anonymous
+- **Every path in `PAPER_PLAN.md` must open from the project root.** The Step 6 reviewer and `/paper-write` read the plan from the project directory. Files that ship with the skills, such as the venue template, are not in the project: write the path that opens from there (`.agents/skills/paper-write/templates/rss/rss2027.tex` after `install_aris_codex.sh`), or the absolute path if the skills are installed elsewhere, never a skill-pack path such as `paper-write/templates/...`. Check each path with `ls` from the project root before writing it. If the reviewer reports that a path does not exist, fix the path in the plan; explaining where the file really is leaves the plan just as unreadable for the next reader.
 - **Be honest about evidence gaps** — mark claims as "needs experiment" rather than overclaiming
 - **Page budget is hard** — if content exceeds MAX_PAGES, suggest what to move to appendix
 - **MAX_PAGES counting differs by venue** — ML conferences: main body to Conclusion end, references/appendix NOT counted; AAAI main track is typically 7 technical-content pages plus references. **IEEE venues: references ARE counted toward the page limit.**

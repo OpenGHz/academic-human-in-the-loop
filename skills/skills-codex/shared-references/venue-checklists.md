@@ -2,6 +2,8 @@
 
 Use this reference near the end of `paper-plan` and during the final checks in `paper-write`.
 
+**Paths to skill files.** Paths such as `paper-write/templates/rss/rss2027.tex` or `camera-ready-prep/references/ras-papercept.md` name files of the ARIS skill pack, relative to the skills directory (the folder that holds this `shared-references/` folder). They are not in the paper project. In a project installed with `install_aris_codex.sh` the same file is at `.agents/skills/paper-write/templates/rss/rss2027.tex`. When you copy such a path into a file that is read from the project, such as `PAPER_PLAN.md` or a review dossier, write that project path (or the absolute path if the skills are installed elsewhere), and check with `ls` that it opens.
+
 ## When to Read
 
 - Read once when setting the target venue.
@@ -115,7 +117,7 @@ Timeline (all deadlines 11:59pm AoE):
 
 Format (both stages):
 
-- **Use the RSS class unmodified.** Start from `paper-write/templates/rss/rss2027.tex` and copy the `IEEEtran.cls` next to it. That class is V1.7a, the one in the official RSS template. Do not substitute `templates/IEEEtran.cls` (V1.8b): it places the text block about 7pt lower. The CFP says: "Do not modify the formatting provided in the templates. Any change to font sizes, page dimensions, line spacing, etc. may result in a Desk Rejection". So do not add the RAS margin overrides, `\pdfminorversion=4` or the sentence-case table-caption override, and never fit the page limit by shrinking fonts, spacing or margins.
+- **Use the RSS class unmodified.** Start from `paper-write/templates/rss/rss2027.tex`, which ships with the `/paper-write` skill (in an installed project: `.agents/skills/paper-write/templates/rss/rss2027.tex`), and copy the `IEEEtran.cls` next to it. That class is V1.7a, the one in the official RSS template. Do not substitute `paper-write/templates/IEEEtran.cls` (V1.8b): it places the text block about 7pt lower. The CFP says: "Do not modify the formatting provided in the templates. Any change to font sizes, page dimensions, line spacing, etc. may result in a Desk Rejection". So do not add the RAS margin overrides, `\pdfminorversion=4` or the sentence-case table-caption override, and never fit the page limit by shrinking fonts, spacing or margins.
 - **Citations: natbib with numbers.** Load `\usepackage[numbers]{natbib}` and use `\bibliographystyle{plainnat}`. Use `\citet{}` when the authors are the subject ("Kalman [1] showed ...") and `\citep{}` or `\cite{}` for a bracketed number.
 - **No page numbers and no extra marks.** The CFP says: "Please do not include any additional markings such as 'Draft' or 'To appear in …' on the pages, and make sure your paper does not contain page numbers." IEEEtran's conference mode prints no page numbers.
 - **PDF with Type 1 fonts.** The main file must be a PDF that "only contains Type-1 fonts (and Embedded True Type fonts if prepared under Word)". Check with `pdffonts`; fix Type 3 fonts from matplotlib as described in `camera-ready-prep/references/ras-papercept.md`.
