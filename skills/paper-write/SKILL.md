@@ -24,11 +24,11 @@ Draft a LaTeX paper based on: **$ARGUMENTS**
 ## Constants
 
 - **REVIEWER_MODEL = `gpt-6-astra`** — Model used via Codex MCP for section review. For `backend=codex`, use an OpenAI model.
-- **TARGET_VENUE = (unset)** — No default. Resolve before Step 0, in this order: a venue in `$ARGUMENTS` (`— venue: <X>`, or a venue name as the first argument) > the `**Venue**` line of `PAPER_PLAN.md` > `## Target Venue` in `NARRATIVE_REPORT.md` > ask the user (`AskUserQuestion`). A `DATA_NEEDED` marker or the template placeholder `[Venue] [Year]` is not a venue. Do not prompt to confirm a venue these sources supply; never pick one silently. If no one can answer (an unattended phase with no venue handed down), do not guess and do not wait: report `VENUE NOT SPECIFIED — paper writing deferred` and stop before Step 0. Supported: `ICLR`, `NeurIPS`, `ICML`, `CVPR` (also ICCV/ECCV), `ACL` (also EMNLP/NAACL), `AAAI`, `ACM` (ACM MM, SIGIR, KDD, CHI, etc.), `CORL` (Conference on Robot Learning, PMLR), `IEEE_JOURNAL` (IEEE Transactions / Letters, e.g., T-PAMI, JSAC, TWC, TCOM, TSP, TIP), `IEEE_CONF` (IEEE conferences, e.g., ICC, GLOBECOM, INFOCOM, ICASSP). Determines style file and formatting. **RA-L** (IEEE Robotics and Automation Letters) is a journal, but its review submission uses the RAS conference format. Resolve `RA-L` / `RAL` to `IEEE_CONF` for the submission draft, and switch to the journal format only for the accepted version. See the RA-L section of `../shared-references/venue-checklists.md`.
-- **ANONYMOUS = true** — If true, use anonymous author block. Set `false` for camera-ready. Note: most IEEE venues do NOT use anonymous submission — set `false` for IEEE. **Exception: IEEE RAS venues are double-anonymous.** This covers RAS's fully sponsored journals, such as RA-L and T-RO (since 2025-01-01), as well as ICRA (per the 2027 CFP) and IROS. Keep `true` until acceptance for these, and check the current CFP for CASE.
-- **MAX_PAGES = (from venue)** — Page limit; no fixed default. Take it from the `**Page budget**` line of `PAPER_PLAN.md` when present (it already reflects the venue and any explicit user request). Otherwise derive it from the resolved `TARGET_VENUE`: ICLR=9, NeurIPS=9, ICML=8, AAAI=7 technical-content pages plus references unless the current AAAI CFP says otherwise, CORL=8 (initial) / 9 (camera-ready), RA-L = 8 pages including references by default (pages 7–8 cost $175 each; use 6 or 7 only if the user explicitly asks, never shrink to 6 on your own), ICRA / IROS / Humanoids = 8 pages including references. Where the limit varies by event or track — other IEEE conferences (typically 5-8 pages including references), IEEE journals (no strict limit, but 12-14 pages typical for Transactions, 4-5 for Letters), CVPR, ACL, ACM — use the limit in the current CFP or the user's inputs; if neither gives one, ask. If no one can answer, do not guess a number: draft to the plan's section lengths and report `PAGE LIMIT NOT SPECIFIED` in Final Checks instead of passing the page-count check. Counting rule: for ML conferences, from the first page to the end of the Conclusion section, references and appendix NOT counted (**CoRL: the mandatory `\section{Limitations}` counts**). **For IEEE venues: references ARE counted toward the page limit.**
+- **TARGET_VENUE = (unset)** — No default. Resolve before Step 0, in this order: a venue in `$ARGUMENTS` (`— venue: <X>`, or a venue name as the first argument) > the `**Venue**` line of `PAPER_PLAN.md` > `## Target Venue` in `NARRATIVE_REPORT.md` > ask the user (`AskUserQuestion`). A `DATA_NEEDED` marker or the template placeholder `[Venue] [Year]` is not a venue. Do not prompt to confirm a venue these sources supply; never pick one silently. If no one can answer (an unattended phase with no venue handed down), do not guess and do not wait: report `VENUE NOT SPECIFIED — paper writing deferred` and stop before Step 0. Supported: `ICLR`, `NeurIPS`, `ICML`, `CVPR` (also ICCV/ECCV), `ACL` (also EMNLP/NAACL), `AAAI`, `ACM` (ACM MM, SIGIR, KDD, CHI, etc.), `CORL` (Conference on Robot Learning, PMLR), `RSS` (Robotics: Science and Systems), `IEEE_JOURNAL` (IEEE Transactions / Letters, e.g., T-PAMI, JSAC, TWC, TCOM, TSP, TIP), `IEEE_CONF` (IEEE conferences, e.g., ICC, GLOBECOM, INFOCOM, ICASSP). Determines style file and formatting. **RA-L** (IEEE Robotics and Automation Letters) is a journal, but its review submission uses the RAS conference format. Resolve `RA-L` / `RAL` to `IEEE_CONF` for the submission draft, and switch to the journal format only for the accepted version. See the RA-L section of `../shared-references/venue-checklists.md`. **RSS** has two submission stages. Take `RSS_STAGE` from the `**Venue**` line of `PAPER_PLAN.md` (e.g. `RSS (Stage 1)`); otherwise it is `1`, the Extended Abstract, unless the user says Stage 2 or supplies the Metareview or Extension Charter. RSS is not `IEEE_CONF`, although it uses `IEEEtran`; see the RSS section of `../shared-references/venue-checklists.md`.
+- **ANONYMOUS = true** — If true, use anonymous author block. Set `false` for camera-ready. Note: most IEEE venues do NOT use anonymous submission — set `false` for IEEE. **Exception: IEEE RAS venues are double-anonymous.** This covers RAS's fully sponsored journals, such as RA-L and T-RO (since 2025-01-01), as well as ICRA (per the 2027 CFP) and IROS. Keep `true` until acceptance for these, and check the current CFP for CASE. **RSS** is anonymous at both stages; keep `true` until the camera-ready version.
+- **MAX_PAGES = (from venue)** — Page limit; no fixed default. Take it from the `**Page budget**` line of `PAPER_PLAN.md` when present (it already reflects the venue and any explicit user request). Otherwise derive it from the resolved `TARGET_VENUE`: ICLR=9, NeurIPS=9, ICML=8, AAAI=7 technical-content pages plus references unless the current AAAI CFP says otherwise, CORL=8 (initial) / 9 (camera-ready), RSS = 5 content pages + 1 page of references at Stage 1 (6 in total; an appendix in the PDF counts toward the 5) / 8 pages excluding references at Stage 2, RA-L = 8 pages including references by default (pages 7–8 cost $175 each; use 6 or 7 only if the user explicitly asks, never shrink to 6 on your own), ICRA / IROS / Humanoids = 8 pages including references. Where the limit varies by event or track — other IEEE conferences (typically 5-8 pages including references), IEEE journals (no strict limit, but 12-14 pages typical for Transactions, 4-5 for Letters), CVPR, ACL, ACM — use the limit in the current CFP or the user's inputs; if neither gives one, ask. If no one can answer, do not guess a number: draft to the plan's section lengths and report `PAGE LIMIT NOT SPECIFIED` in Final Checks instead of passing the page-count check. Counting rule: for ML conferences, from the first page to the end of the Conclusion section, references and appendix NOT counted (**CoRL: the mandatory `\section{Limitations}` counts**). **RSS Stage 1: everything counts** — the content, including any appendix, must end by page 5 and the references must end by page 6; **RSS Stage 2**: up to the start of the references. **For IEEE venues: references ARE counted toward the page limit.**
 - **DBLP_BIBTEX = true** — Fetch real BibTeX from DBLP/CrossRef instead of LLM-generated entries. Eliminates hallucinated citations. Zero install required. Set `false` to use legacy behavior (LLM search + `[VERIFY]` markers).
-- **MIN_REFERENCES = `30`** — Hard floor inherited from `/paper-writing`. Counted as unique `\cite{}` / `\citep{}` / `\citet{}` keys across all `*.tex` files in `paper/`. Enforced in Step 8: Final Checks — write completion is blocked when below the floor.
+- **MIN_REFERENCES = `30`** — Hard floor inherited from `/paper-writing`. Counted as unique `\cite{}` / `\citep{}` / `\citet{}` keys across all `*.tex` files in `paper/`. Enforced in Step 8: Final Checks — write completion is blocked when below the floor. **RSS Stage 1 default: `0` (no floor).** The RSS CFP judges Stage 1 citations "based on direct relevance rather than comprehensiveness", and the references must fit on one page. The default floor applies again at Stage 2.
 
 ## Inputs
 
@@ -48,7 +48,7 @@ If no PAPER_PLAN.md exists, ask the user to run `/paper-plan` first or provide a
 Keep the existing `insleep` workflow, file layout, and defaults. Use the shared references below only when they improve writing quality:
 
 - Read `../shared-references/writing-principles.md` before drafting the Abstract, Introduction, Related Work, or when prose feels generic.
-- Read `../shared-references/venue-checklists.md` during the final write-up and submission-readiness pass.
+- Read `../shared-references/venue-checklists.md` during the final write-up and submission-readiness pass. **For RSS, read its RSS section before drafting**: the Stage 1 paper is built around testable hypotheses, and its experiments may be preliminary.
 - Read `../shared-references/citation-discipline.md` only when the built-in DBLP/CrossRef workflow is insufficient.
 
 These references are support material, not extra workflow phases.
@@ -155,6 +155,16 @@ The skill includes conference templates in `templates/`. Select based on TARGET_
 % bib style auto-set to corlabbrvnat by the corl_2026 package; uses natbib (\citep / \citet).
 ```
 
+**RSS** (Robotics: Science and Systems; files in `templates/rss/`):
+```latex
+\documentclass[conference]{IEEEtran} % the V1.7a class in templates/rss/, NOT templates/IEEEtran.cls
+\usepackage{times}
+\usepackage[numbers]{natbib}         % \citet / \citep; \bibliographystyle{plainnat}
+% Anonymous byline: \author{Author Names Omitted for Anonymous Review. Paper-ID [add your ID here]}
+% No keyword block and no page numbers. Do not modify the format: no RAS margin preamble,
+% no \pdfminorversion=4, no caption overrides.
+```
+
 **IEEE Journal** (Transactions, Letters; for RA-L, the accepted version only):
 ```latex
 \documentclass[journal]{IEEEtran}
@@ -205,7 +215,7 @@ If `paper/` already exists, back up to `paper-backup-{timestamp}/` before overwr
 ### Step 1: Initialize Project
 
 1. Create `paper/` directory
-2. Copy venue template from `templates/` — the template already includes:
+2. Copy venue template from `templates/` (for RSS, copy `templates/rss/rss2027.tex` as `main.tex` together with `templates/rss/IEEEtran.cls`, and do not copy `templates/IEEEtran.cls` or `IEEEtran.bst`) — the template already includes:
    - All standard packages (amsmath, hyperref, cleveref, booktabs, etc.)
    - Theorem environments with `\crefname{assumption}` fix
    - Anonymous author block
@@ -240,7 +250,7 @@ Process sections in order. For each section:
 2. **Read NARRATIVE_REPORT.md** — extract relevant content, findings, and quantitative results
 3. **Draft content** — write complete LaTeX (no fabricated placeholders). **Exception:** if `GAP_REPORT.md` exists and the section has slots with `status: missing`, emit `<!-- DATA_NEEDED: <Slot ID> — <description> -->` at those points instead of inventing data — see the DATA_NEEDED markers subsection above.
 4. **Insert figures/tables** — use snippets from `figures/latex_includes.tex`
-5. **Add citations** — for ML conferences (ICLR/NeurIPS/ICML/CVPR/ACL/AAAI): use `\citep{}` / `\citet{}` (natbib). **For IEEE venues**: use `\cite{}` (numeric style via `cite` package). Never mix natbib and cite commands.
+5. **Add citations** — for ML conferences (ICLR/NeurIPS/ICML/CVPR/ACL/AAAI): use `\citep{}` / `\citet{}` (natbib). **For IEEE venues**: use `\cite{}` (numeric style via `cite` package). **For RSS**: natbib with numeric citations — `\citet{}` when the authors are the subject, `\citep{}` otherwise. Never mix natbib and cite commands.
 
 Before drafting the front matter, re-read the one-sentence contribution from `PAPER_PLAN.md`. The Abstract and Introduction should make that takeaway obvious before the reader reaches the full method.
 
@@ -593,7 +603,7 @@ mcp__codex__codex:
     1. Does each claim from the intro have supporting evidence?
     2. Is the writing clear, concise, and free of AI-isms?
     3. Any logical gaps or unclear explanations?
-    4. Does it fit within [MAX_PAGES] pages, counted the [VENUE] way (ML conferences: to end of Conclusion; CoRL: to end of Conclusion or Limitations, whichever is last; IEEE venues: including references)? If no page limit was resolved, report `PAGE LIMIT NOT SPECIFIED` and skip this check.
+    4. Does it fit within [MAX_PAGES] pages, counted the [VENUE] way (ML conferences: to end of Conclusion; CoRL: to end of Conclusion or Limitations, whichever is last; RSS Stage 1: at most 6 pages with the content ending by page 5; RSS Stage 2: to the start of the references; IEEE venues: including references)? If no page limit was resolved, report `PAGE LIMIT NOT SPECIFIED` and skip this check.
     5. Is related work sufficiently comprehensive (≥1 page)?
     6. For theory papers: are proof sketches adequate?
     7. Are figures/tables clearly described and properly referenced?
@@ -626,7 +636,7 @@ Before declaring done:
 - [ ] No author information in anonymous mode
 - [ ] Figure/table numbering is correct
 - [ ] No float-generated `Overfull \hbox`, and no table protruding beyond its target column or text width or appearing cramped; a table may intentionally use the full available width. Check the rendered page after edits that add rows or columns, using `../paper-figure/SKILL.md` (Key Rules, table width)
-- [ ] Page count within MAX_PAGES (ML conferences: main body to Conclusion end; CoRL: to Conclusion or Limitations end, whichever is last; IEEE venues: including references), or `PAGE LIMIT NOT SPECIFIED` reported when no limit resolved — if over, apply [`../shared-references/page-shrink-heuristic.md`](../shared-references/page-shrink-heuristic.md) in order; never delete experiments, theorems, or citations to fit
+- [ ] Page count within MAX_PAGES (ML conferences: main body to Conclusion end; CoRL: to Conclusion or Limitations end, whichever is last; RSS Stage 1: at most 6 pages with the content ending by page 5; RSS Stage 2: to the start of the references; IEEE venues: including references), or `PAGE LIMIT NOT SPECIFIED` reported when no limit resolved — if over, apply [`../shared-references/page-shrink-heuristic.md`](../shared-references/page-shrink-heuristic.md) in order; never delete experiments, theorems, or citations to fit
 - [ ] No TODO/FIXME/XXX markers left in the text
 - [ ] No `[VERIFY]` markers left unchecked
 - [ ] Abstract is self-contained (understandable without reading the paper)
@@ -678,7 +688,7 @@ echo "Unique cite-keys: ${COUNT} (floor: ${MIN_REFERENCES})"
 2. Re-run `/research-lit "<topic>"` and `/openalex` to surface fresh references for under-cited claims.
 3. After adding new `\cite{}` calls, re-run `/paper-compile` so BibTeX picks up the new keys, then re-run this gate.
 
-Do not lower `MIN_REFERENCES` to pass the gate; it is set at the `/paper-writing` orchestrator and propagated here intentionally. Override only via the orchestrator's `— min-references: <n>` CLI flag.
+Do not lower `MIN_REFERENCES` to pass the gate; it is set at the `/paper-writing` orchestrator and propagated here intentionally. Override only via the orchestrator's `— min-references: <n>` CLI flag. The one venue default is RSS Stage 1 (see Constants).
 
 ## Key Rules
 
@@ -768,8 +778,8 @@ Do not lower `MIN_REFERENCES` to pass the gate; it is set at the `/paper-writing
 - **Compile-ready** — the output should compile with `latexmk` without errors (modulo missing figures)
 - **Calibrate, don't hedge** — match each claim to its evidence's actual scope and modality, then state it directly; generic caveats live in Limitations only (the CONFIDENT PROSE, HONEST LIMITS block above is the contract)
 - **Launch, not progress report** — organize around the strongest genuine advantage, pick the contest the paper wins, give every experiment an argumentative duty; unfavorable numbers stay in the tables, explained as tradeoffs where the evidence supports that and stated neutrally where it does not — never narrated as defeats, never dressed as a tradeoff they are not (rules 9-12 above)
-- **Venue style matters** — ML conferences (ICLR/NeurIPS/ICML) use `natbib` (`\citep`/`\citet`); **IEEE venues use `cite` package (`\cite{}`, numeric)**. Never mix.
-- **Page limit rules differ by venue** — ML conferences: main body to Conclusion, references/appendix NOT counted (**CoRL: through the mandatory Limitations section when it comes after Conclusion**). **IEEE: references ARE counted toward the page limit.**
+- **Venue style matters** — ML conferences (ICLR/NeurIPS/ICML) use `natbib` (`\citep`/`\citet`); **IEEE venues use `cite` package (`\cite{}`, numeric)**; **RSS uses `IEEEtran` with `natbib` (`[numbers]`, `plainnat`)**. Never mix.
+- **Page limit rules differ by venue** — ML conferences: main body to Conclusion, references/appendix NOT counted (**CoRL: through the mandatory Limitations section when it comes after Conclusion**; **RSS Stage 1: 5 content pages + 1 page of references, appendix included in the 5**). **IEEE: references ARE counted toward the page limit.**
 - **Clean bib** — references.bib must only contain entries that are actually `\cite`d
 - **Section count is flexible** — match PAPER_PLAN structure, don't force into 5 sections
 - **Backup before overwrite** — never destroy existing `paper/` directory without backing up

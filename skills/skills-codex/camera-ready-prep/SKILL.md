@@ -31,7 +31,7 @@ sees the full picture, then act on the parts they approve.
 - **Paper directory** — the LaTeX project root (e.g., contains `root.tex`, `Sections/`, `Images/`).
 - **Decision folder** — reviewer comments, AE/meta-review, similarity (iThenticate/CrossCheck) report, etc.
 - **Author info** — the final author order, who are co-first and who are co-corresponding, plus a source of affiliations + emails (often an `authors.json`). The user may give this incrementally ("add X as the third from last").
-- **Target venue** — e.g., IROS/ICRA/RA-L. If unstated, infer it from the decision text (the submission system, conference name, PIN URL all hint at it).
+- **Target venue** — e.g., IROS/ICRA/RA-L/RSS. If unstated, infer it from the decision text (the submission system, conference name, PIN URL all hint at it).
 
 ## Output conventions (defaults)
 
@@ -85,7 +85,8 @@ on-request** — a camera-ready and an arXiv preprint are separate deliverables.
 
 Look in `references/` for a file matching the venue. `references/ras-papercept.md` covers
 the IEEE RAS / PaperCept family (IROS, ICRA, RA-L, CASE …). Read it — it has the font,
-page-limit, and abstract rules you'll need in later steps.
+page-limit, and abstract rules you'll need in later steps. `references/rss.md` covers RSS; for an
+RSS Stage 2 paper, the Extension Charter is the decision text, and the paper stays anonymous.
 
 If no reference matches the venue, **research the venue's Author's Kit / Call for Papers
 and create a new `references/<venue>.md`** in the same shape, so the library grows over
@@ -270,6 +271,7 @@ Notes for the user:
 - `assets/checklist_template.md` — the revision-checklist template (with the categorized Checklist).
 - `assets/abstract_plaintext_template.md` — the submission-form abstract template.
 - `references/ras-papercept.md` — IROS/ICRA/RA-L/CASE (PaperCept) requirements. Add siblings for other venues.
+- `references/rss.md` — RSS (OpenReview) Stage 2 and camera-ready requirements, including the Extension Charter checklist.
 
 Shared-runtime helpers this skill invokes (resolved, not vendored): `tools/flatten_pdf_fonts.sh`
 (Step 5), `tools/pack_arxiv.sh` (Step 8). See [`../../../tools/README.md`](../../../tools/README.md).
