@@ -13,7 +13,7 @@ A title is a one-line contract about *what the paper claims and how it is scoped
 
 ## Constants
 
-- **OUTPUT = `idea-stage/TITLE.md`** — Where the decision is persisted. This is a **project file**, not a memory and not the paper's LaTeX — it is the hand-off record downstream skills read. Saving is the default on confirmation. Override with `— output: <path>`; suppress the standalone file with `— no-save` (then only print the block). History is left to git — don't write timestamped copies in a versioned repo.
+- **OUTPUT = `idea-stage/TITLE.md`** — Where the decision is persisted. This is a **project file**, not a memory and not the paper's LaTeX — it is the hand-off record downstream skills read. Saving is the default on confirmation. Override with `— output: <path>`; suppress the standalone file with `— no-save` (then only print the block). Overwrite in place; a previous version git doesn't hold is archived first ([Before Overwriting a File](../shared-references/output-versioning.md#before-overwriting-a-file)).
 - **COLLISION_CHECK = on** — Before recommending any coined framework/method **name**, web-search to confirm it is not already an established named method. Default on; `— no-collision-check` to skip (e.g. offline).
 
 > 💡 Overrides:
@@ -69,7 +69,7 @@ This is a conversation, not a one-shot. Present, take the user's reaction, refin
 
 ## Phase E — Persist the decision (default, on confirmation)
 
-When the user confirms, write **OUTPUT** (`idea-stage/TITLE.md`) using the template below (`mkdir -p idea-stage` first if needed). Overwrite in place — **history is git's job**, so don't litter the directory with timestamped copies in a versioned repo. (If the project isn't under version control, mention that to the user and let them decide whether they want a manual snapshot.)
+When the user confirms, write **OUTPUT** (`idea-stage/TITLE.md`) using the template below (`mkdir -p idea-stage` first if needed). Overwrite in place — **history is git's job**, so don't write timestamped copies next to it. If git doesn't hold the version you are replacing (no repo, untracked, or uncommitted edits), archive it first per [Before Overwriting a File](../shared-references/output-versioning.md#before-overwriting-a-file).
 
 Capture **not just the title** but the discussion's durable residue — the rejected alternatives and *why*, the terminology rulings, the collision check — because those are exactly the decisions a downstream skill (or a future you) would otherwise re-litigate or violate.
 
