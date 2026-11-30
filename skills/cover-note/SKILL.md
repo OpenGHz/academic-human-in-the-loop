@@ -19,7 +19,7 @@ The editor reads the cover note apart from the paper, and the abstract already r
 ## Inputs
 
 1. **Paper**: the directory in `$ARGUMENTS`, else `paper/`. Read the title (`\title{...}`), the abstract and the acknowledgment. If `idea-stage/TITLE.md` exists (from `/title-decider`), its terminology rulings bind the note as well.
-2. **Venue**: `— venue:` > the `## Target Venue` section of `PAPER_PLAN.md` > ask the user.
+2. **Venue**: `— venue:` > the `**Venue**` line of `PAPER_PLAN.md` > the `## Target Venue` section of `NARRATIVE_REPORT.md` > ask the user and wait for the answer. Never pick one yourself, even if you say which one you picked. This holds even when the user has told you to keep going without stopping to ask (a standing instruction, a saved preference, `AUTO_PROCEED=true`): a missing venue is missing input, not an approval you may skip.
 3. **Stage**: `— stage:` > a decision letter or reviews in the conversation or project (`revision`, `resubmission`, or `final` after acceptance) > `initial`.
 4. **Form text**: the field's prompt, when the user pasted it (RA-L: "Please enter a brief cover note. This is not transmitted to the other editorial staff or to the reviewers."). It names the reader.
 
