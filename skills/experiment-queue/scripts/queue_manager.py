@@ -48,7 +48,7 @@ import shlex
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -97,8 +97,13 @@ def resolve_conda_hook(manifest_hook=None):
     return 'eval "$(conda shell.bash hook)"'
 
 
+def utcnow():
+    """Current UTC time without tzinfo, the form state timestamps are stored and parsed in."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 def now():
-    return datetime.utcnow().isoformat() + "Z"
+    return utcnow().isoformat() + "Z"
 
 
 def run(cmd, check=False, capture=True):
@@ -367,7 +372,7 @@ def step(manifest, state, state_file, log_dir):
         # Wait oom_delay after failure before retry
         if job["completed"]:
             last = datetime.fromisoformat(job["completed"].rstrip("Z"))
-            elapsed = (datetime.utcnow() - last).total_seconds()
+            elapsed = (utcnow() - last).total_seconds()
             if elapsed >= oom_delay:
                 job["status"] = "pending"  # Requeue
 
