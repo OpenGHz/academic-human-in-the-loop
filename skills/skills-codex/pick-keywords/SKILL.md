@@ -36,8 +36,11 @@ Set `VOCABULARY_MODE` from the resolved venue:
 | `IEEE_CONF` | yes | `ICRA_CONTROLLED` |
 | `IEEE_CONF` | no | `IEEE_FREE` |
 | `CORL` | any | `PMLR_FREE` |
+| `RSS` | any | `PMLR_FREE`, for the submission form only |
 | `ICLR` / `NeurIPS` / `ICML` / `CVPR` / `ACL` / `AAAI` / `ACM` | any | `ML_FREE` |
 | `IEEE_JOURNAL` | any | `IEEE_FREE` |
+
+**RSS:** the RSS template has no keyword block, so emit no LaTeX snippet and never add `\keywords{}` or `\begin{IEEEkeywords}` to an RSS paper. Pick keywords only when the OpenReview form asks for them, and choose them as for CoRL. See the RSS section of `../shared-references/venue-checklists.md`.
 
 ## Workflow
 
