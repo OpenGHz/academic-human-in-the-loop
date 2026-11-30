@@ -51,8 +51,15 @@ VENUE_PROFILES: dict[str, dict[str, int]] = {
     "ICLR":     {"max_mb": 100, "max_seconds": 600},
     "ICML":     {"max_mb": 100, "max_seconds": 600},
     "CVPR":     {"max_mb": 100, "max_seconds": 600},
+    # RA-L (checked 2026-11-30, RA-L Information for Authors + RAS Video Submission Guidelines): one video, in a single
+    # ZIP of at most 50 MB that also holds ReadMe.txt and Summary.txt; no maximum duration (RAS: "aim for 1-3
+    # minutes"), so 180 s is a soft ceiling. 47 MiB keeps the ZIP under 50 MB whether the portal counts 10^6 or
+    # 2^20 bytes per MB.
+    "RAL":      {"max_mb": 47, "max_seconds": 180},
     "GENERIC":  {"max_mb": 250, "max_seconds": 300},
 }
+VENUE_ALIASES: dict[str, str] = {"RA-L": "RAL", "ROBOTICS AND AUTOMATION LETTERS": "RAL",
+                                 "IEEE ROBOTICS AND AUTOMATION LETTERS": "RAL", "NEURIPS-SUPP": "NEURIPS"}
 
 # Mode profiles override venue when mode != submission. The submission mode
 # is the only one that defers to the venue's hard limit. Showcase and teaser
@@ -101,11 +108,22 @@ def _resolve_mode(mode: str | None) -> tuple[str, dict[str, Any]]:
     return key, MODE_PROFILES[key]
 
 
-def _resolve_venue(venue: str | None) -> tuple[str, dict[str, int]]:
-    key = (venue or "CORL").upper()
+def _resolve_venue(venue: str | None, mode_key: str) -> tuple[str, dict[str, int]]:
+    if not venue:
+        if mode_key == "submission":
+            # No default venue: the venue sets the hard upload limits, and a guessed one can pass a video the real
+            # venue rejects. The caller must get it from the user or the paper plan.
+            raise SystemExit("VENUE NOT SPECIFIED: submission mode needs --venue (it sets the size and duration "
+                             "limits). Take it from the user or from PAPER_PLAN.md; do not guess.")
+        # showcase / teaser use their own mode limits, so no venue limits apply.
+        return "NONE", {"max_mb": None, "max_seconds": None}
+    # "RSS 2027 (Stage 1)" -> "RSS": drop a parenthetical and a year, as the PAPER_PLAN.md **Venue** line writes them.
+    key = re.sub(r"\(.*?\)|\b(?:19|20)\d{2}\b", " ", venue).strip().upper()
+    key = VENUE_ALIASES.get(re.sub(r"\s+", " ", key), key).replace(" ", "")
     if key not in VENUE_PROFILES:
-        # Fall back to GENERIC rather than erroring out; report the resolved key.
-        return key, VENUE_PROFILES["GENERIC"]
+        # No silent fallback: a wrong profile can pass a video the venue rejects.
+        raise SystemExit(f"unknown --venue {venue!r}; known: {sorted(VENUE_PROFILES)}. For another venue, look up its "
+                         "limits and pass --venue GENERIC with --max-mb / --max-seconds (verify) or --target-mb (assemble).")
     return key, VENUE_PROFILES[key]
 
 
@@ -135,8 +153,8 @@ def _effective_limits(
 
 def cmd_preflight(args: argparse.Namespace) -> int:
     workspace = Path(args.workspace).resolve()
-    venue, venue_profile = _resolve_venue(args.venue)
     mode_key, _ = _resolve_mode(args.mode)
+    venue, venue_profile = _resolve_venue(args.venue, mode_key)
     effective_mb, effective_seconds = _effective_limits(mode_key, venue_profile, None, None)
     out_dir = workspace / "submission" / "video"
 
@@ -294,8 +312,8 @@ def _scan_manifest_for_anon_violations(
 
 def cmd_verify(args: argparse.Namespace) -> int:
     video = Path(args.video).resolve()
-    venue, venue_profile = _resolve_venue(args.venue)
     mode_key, mode_profile = _resolve_mode(args.mode)
+    venue, venue_profile = _resolve_venue(args.venue, mode_key)
     max_mb, max_seconds = _effective_limits(
         mode_key,
         venue_profile,
@@ -459,8 +477,8 @@ def cmd_assemble(args: argparse.Namespace) -> int:
     output = Path(args.output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
 
-    venue, venue_profile = _resolve_venue(args.venue)
     mode_key, _ = _resolve_mode(args.mode)
+    venue, venue_profile = _resolve_venue(args.venue, mode_key)
     # mode-aware default target_mb: if caller did not pass --target-mb,
     # derive it from the effective limit (90% of the cap, capped to 230 MB
     # to leave headroom for muxing overhead).
@@ -637,6 +655,13 @@ def cmd_package(args: argparse.Namespace) -> int:
     mode_key, _ = _resolve_mode(args.mode)
     output = Path(args.output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
+    if args.max_mb is None:
+        # The ceiling comes from the venue (its upload limit covers the whole ZIP); outside submission mode, with no
+        # venue, keep the old 250 MB.
+        if args.venue or mode_key == "submission":
+            args.max_mb = float(_resolve_venue(args.venue, mode_key)[1]["max_mb"])
+        else:
+            args.max_mb = 250.0
     max_bytes = int(args.max_mb * 1024 * 1024)
 
     tmp_out = output.with_suffix(output.suffix + ".tmp")
@@ -696,7 +721,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     pre = sub.add_parser("preflight", help="Check ffmpeg/ffprobe + writable output dir")
     pre.add_argument("--workspace", default=".", help="Project workspace root (default: cwd)")
-    pre.add_argument("--venue", default="CORL", help="Venue profile name (default: CORL)")
+    pre.add_argument("--venue", default=None, help="Venue profile name; required in submission mode (no default)")
     pre.add_argument("--mode", choices=mode_choices, default="submission",
                      help="Video mode (default: submission). Submission obeys venue limits; "
                           "showcase / teaser override with shorter, web-friendly defaults.")
@@ -706,7 +731,7 @@ def _build_parser() -> argparse.ArgumentParser:
     asm = sub.add_parser("assemble", help="Assemble shots into a single MP4")
     asm.add_argument("--manifest", required=True, help="Manifest JSON path")
     asm.add_argument("--output", required=True, help="Output MP4 path")
-    asm.add_argument("--venue", default="CORL", help="Venue profile name (default: CORL)")
+    asm.add_argument("--venue", default=None, help="Venue profile name; required in submission mode (no default)")
     asm.add_argument("--mode", choices=mode_choices, default="submission",
                      help="Video mode (default: submission). Drives the default --target-mb when omitted.")
     asm.add_argument("--target-mb", type=float, default=None,
@@ -718,7 +743,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     ver = sub.add_parser("verify", help="Verify finished MP4 against venue gates")
     ver.add_argument("--video", required=True, help="Path to the finished MP4")
-    ver.add_argument("--venue", default="CORL", help="Venue profile name (default: CORL)")
+    ver.add_argument("--venue", default=None, help="Venue profile name; required in submission mode (no default)")
     ver.add_argument("--mode", choices=mode_choices, default="submission",
                      help="Video mode (default: submission). Selects effective MAX_MB / MAX_SECONDS and "
                           "enables the anonymity scan when manifest is supplied.")
@@ -736,7 +761,9 @@ def _build_parser() -> argparse.ArgumentParser:
     pkg.add_argument("--output", required=True, help="Output zip path")
     pkg.add_argument("--mode", choices=mode_choices, default="submission",
                      help="Video mode (default: submission). Reported in the output JSON for traceability.")
-    pkg.add_argument("--max-mb", type=float, default=250.0, help="Size ceiling MB (default: 250)")
+    pkg.add_argument("--venue", default=None, help="Venue profile name; sets the size ceiling (required in submission mode unless --max-mb is given)")
+    pkg.add_argument("--max-mb", type=float, default=None,
+                     help="Size ceiling MB; overrides the venue's (no venue outside submission mode: 250)")
     pkg.add_argument("--json-out", help="Path to write JSON result")
     pkg.set_defaults(func=cmd_package)
 
