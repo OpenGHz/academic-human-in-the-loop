@@ -122,7 +122,7 @@ Original idea: @zhangpelf in [#217](https://github.com/wanshuiyin/Auto-claude-co
 
 ### Venue-Specific Setup
 
-The skill includes conference templates in `templates/`. Select based on TARGET_VENUE:
+The conference templates ship inside this skill, in the `templates/` folder next to this SKILL.md (in an installed project: `.claude/skills/paper-write/templates/`). In this skill, `templates/` always means that folder, not the ARIS repository's top-level `templates/` (Markdown report templates) and not a `templates/` folder in the paper project. Select based on TARGET_VENUE:
 
 **ICLR:**
 ```latex
@@ -215,7 +215,7 @@ If `paper/` already exists, back up to `paper-backup-{timestamp}/` before overwr
 ### Step 1: Initialize Project
 
 1. Create `paper/` directory
-2. Copy venue template from `templates/` (for RSS, copy `templates/rss/rss2027.tex` as `main.tex` together with `templates/rss/IEEEtran.cls`, and do not copy `templates/IEEEtran.cls` or `IEEEtran.bst`) — the template already includes:
+2. Copy venue template from this skill's `templates/` (see Templates above; for RSS, copy `templates/rss/rss2027.tex` as `main.tex` together with `templates/rss/IEEEtran.cls`, and do not copy `templates/IEEEtran.cls` or `IEEEtran.bst`) — the template already includes:
    - All standard packages (amsmath, hyperref, cleveref, booktabs, etc.)
    - Theorem environments with `\crefname{assumption}` fix
    - Anonymous author block
