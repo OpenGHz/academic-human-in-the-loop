@@ -36,11 +36,11 @@ Set `VOCABULARY_MODE` from the resolved venue:
 | `IEEE_CONF` | yes | `ICRA_CONTROLLED` |
 | `IEEE_CONF` | no | `IEEE_FREE` |
 | `CORL` | any | `PMLR_FREE` |
-| `RSS` | any | `PMLR_FREE`, for the submission form only |
+| `RSS` | any | `PMLR_FREE` (OpenReview form only, no LaTeX) |
 | `ICLR` / `NeurIPS` / `ICML` / `CVPR` / `ACL` / `AAAI` / `ACM` | any | `ML_FREE` |
 | `IEEE_JOURNAL` | any | `IEEE_FREE` |
 
-**RSS:** the RSS template has no keyword block, so emit no LaTeX snippet and never add `\keywords{}` or `\begin{IEEEkeywords}` to an RSS paper. Pick keywords only when the OpenReview form asks for them, and choose them as for CoRL. See the RSS section of `../shared-references/venue-checklists.md`.
+**RSS:** keywords go in the OpenReview submission form, not in the PDF. The form has a Keywords field (checked 2026-11-30), but the RSS template has no keyword block, so never add `\keywords{}` or `\begin{IEEEkeywords}` to an RSS paper, and emit no LaTeX snippet. Choose the keywords as for CoRL, and output them as a list to paste into the form. See the RSS section of `../shared-references/venue-checklists.md`.
 
 ## Workflow
 
@@ -142,6 +142,10 @@ Recommended keywords for {venue} ({VOCABULARY_MODE}):
 {if ICRA_CONTROLLED:}
 Total character count: {sum of keyword lengths} / 250
 
+{if RSS — paste into the OpenReview Keywords field; no LaTeX snippet:}
+{keyword 1}, {keyword 2}, {keyword 3}
+
+{otherwise:}
 LaTeX snippet:
 
 {if PMLR/CoRL:}
