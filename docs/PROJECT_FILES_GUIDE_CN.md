@@ -132,19 +132,21 @@ findings.md                       （一句话记录 — 异常、根因、决�
 
 ## 产出版本控制
 
-ARIS 技能使用带时间戳的文件名保留历史。每次产出写入两份：
+技能把每个产出写到固定文件名（`idea-stage/IDEA_REPORT.md`），下游技能只读这个名字。覆盖文件之前，技能先检查 git 是否已经保存了它的当前版本，即文件被 git 跟踪且没有未提交的改动：
 
-1. **带时间戳文件**：`{FILENAME}_{YYYYMMDD_HHmmss}.md` — 永久历史记录
-2. **固定名文件**：`{FILENAME}.md` — 最新副本，供下游技能读取
+- **git 已保存**：直接原地覆盖，历史用 `git log -p -- <file>` 查看。
+- **git 没保存**（不是 git 仓库、文件未跟踪或被忽略、有未提交的改动）：先把旧版本复制到 `.aris/history/`，目录结构与项目一致。该目录自带 `.gitignore`，这些副本不会进入 git。
 
 ```
 idea-stage/
-├── IDEA_REPORT_20250615_143022.md    ← 第一次运行
-├── IDEA_REPORT_20250616_090015.md    ← 第二次运行
-├── IDEA_REPORT.md                    ← 最新副本（= 20250616 版本）
+└── IDEA_REPORT.md                       ← 最新版本，供下游技能读取
+.aris/history/idea-stage/
+└── IDEA_REPORT_20250616_090015.md       ← 在该时间被替换的版本（仅当 git 没保存时）
 ```
 
-**不带时间戳的文件**：追加式文件（`findings.md`）、每轮文件（`round_N_*.md`）、仪表盘（`CLAUDE.md`）、清单（`MANIFEST.md`）。
+**不存档**：追加式文件（`findings.md`）、每轮文件（`round_N_*.md`）、仪表盘（`CLAUDE.md`）、清单（`MANIFEST.md`），以及同一次运行中自己先前写入的版本。
+
+此改动之前的项目里，固定名文件旁边已有的 `{FILENAME}_{YYYYMMDD_HHmmss}.md` 副本保持原样，技能不会移动或删除。
 
 详见 [shared-references/output-versioning.md](../skills/shared-references/output-versioning.md)。
 

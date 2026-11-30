@@ -132,19 +132,21 @@ Do NOT read `IDEA_REPORT.md` or `IDEA_CANDIDATES.md` unless switching ideas.
 
 ## Output Versioning
 
-ARIS skills use timestamped filenames to preserve history. Each output is written twice:
+Skills write each output to its fixed name (`idea-stage/IDEA_REPORT.md`), and downstream skills read that name. Before overwriting a file, a skill checks whether git already holds its current version, meaning git tracks the file and it has no uncommitted changes:
 
-1. **Timestamped file**: `{FILENAME}_{YYYYMMDD_HHmmss}.md` — permanent history
-2. **Fixed-name file**: `{FILENAME}.md` — latest copy, read by downstream skills
+- **Git holds it**: the file is overwritten in place, and `git log -p -- <file>` shows its history.
+- **Git doesn't hold it** (no repo, an untracked or ignored file, uncommitted edits): the old version is first copied to `.aris/history/`, which mirrors the project layout. That directory ignores itself, so the copies never end up in git.
 
 ```
 idea-stage/
-├── IDEA_REPORT_20250615_143022.md    ← first run
-├── IDEA_REPORT_20250616_090015.md    ← second run
-├── IDEA_REPORT.md                    ← latest copy (= 20250616 version)
+└── IDEA_REPORT.md                       ← latest version, read by downstream skills
+.aris/history/idea-stage/
+└── IDEA_REPORT_20250616_090015.md       ← version replaced at that time (only when git didn't hold it)
 ```
 
-**Not timestamped**: append-only files (`findings.md`), per-round files (`round_N_*.md`), dashboard (`CLAUDE.md`), manifest (`MANIFEST.md`).
+**Never archived**: append-only files (`findings.md`), per-round files (`round_N_*.md`), dashboard (`CLAUDE.md`), manifest (`MANIFEST.md`), and a version the same run wrote earlier.
+
+Projects from before this change keep their `{FILENAME}_{YYYYMMDD_HHmmss}.md` copies next to the fixed-name files; skills leave them alone.
 
 See [shared-references/output-versioning.md](../skills/shared-references/output-versioning.md) for the full protocol.
 
