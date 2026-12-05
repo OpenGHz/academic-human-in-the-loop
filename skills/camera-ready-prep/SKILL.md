@@ -207,12 +207,13 @@ carries a TODO link is dangerous precisely because it looks ready to paste into 
 so the file must not exist until the question is resolved (link provided, or explicitly declined —
 see Step 7). If the paper makes no open-source promise, there is nothing to wait on; proceed.
 
-The submission system's abstract box is **not** LaTeX. Convert the paper's abstract to the venue's
-plain-text rules (see the reference; for RAS/PaperCept: plain text, only `<b> <i> <sub> <sup>`
-recognized, excess truncated). Transformations:
+Convert the paper's abstract to what the venue's abstract box renders (see the reference). RAS/PaperCept
+takes plain text and recognizes only `<b> <i> <sub> <sup>`, truncating the excess. OpenReview (RSS)
+renders TeX math and Markdown, so math stays as `$...$` there (`references/rss.md` §5).
+Transformations:
 
 - `\url{X}` → bare `X`; strip `\cite{}`, `\label{}`, comments.
-- Math/markup → allowed tags: `$F_{ext}$` → `F<sub>ext</sub>`, `$x^2$` → `x<sup>2</sup>`,
+- Math/markup, for PaperCept → allowed tags: `$F_{ext}$` → `F<sub>ext</sub>`, `$x^2$` → `x<sup>2</sup>`,
   `\textbf{}` → `<b>`, `\emph{}`/`\textit{}` → `<i>`. If the abstract has no math/markup, the
   result is just clean prose with no tags.
 
