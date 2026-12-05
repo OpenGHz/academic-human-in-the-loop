@@ -160,7 +160,8 @@ The conference templates ship inside this skill, in the `templates/` folder next
 \documentclass[conference]{IEEEtran} % the V1.7a class in templates/rss/, NOT templates/IEEEtran.cls
 \usepackage{times}
 \usepackage[numbers]{natbib}         % \citet / \citep; \bibliographystyle{plainnat}
-% Anonymous byline: \author{Author Names Omitted for Anonymous Review. Paper-ID [add your ID here]}
+% Anonymous byline: \author{Author Names Omitted for Anonymous Review.}
+%   No Paper-ID placeholder: neither the RSS 2027 CFP nor its FAQ asks for one.
 % No keyword block and no page numbers. Do not modify the format: no RAS margin preamble,
 % no \pdfminorversion=4, no caption overrides.
 ```

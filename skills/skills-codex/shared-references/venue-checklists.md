@@ -126,7 +126,7 @@ Format (both stages):
 
 Anonymity (both stages; violations are desk-rejected):
 
-- Use the template byline: "Author Names Omitted for Anonymous Review. Paper-ID [...]". OpenReview assigns the Paper-ID.
+- Use the template byline "Author Names Omitted for Anonymous Review." verbatim, and add no Paper-ID or other placeholder. The official template ships `Paper-ID [add your ID here]`, but the RSS 2027 CFP and FAQ (checked 2026-12-01) do not ask for the ID on the page; typing the placeholder in would print it in the submitted PDF. Fill in a number only if the CFP for the current cycle asks for it.
 - Names and affiliations may appear only in the References section.
 - Leave out acknowledgments to people or funding agencies.
 - Add no links to external websites, such as YouTube, GitHub or institute pages. The CFP adds: "We recommend avoiding links even if they are anonymous." Links may be added in the camera-ready version. The CFP does not mention DOI or publisher links inside bibliography entries, which the official template encourages; they do not identify the authors. Our reading, not stated by RSS: keep those, and add no other links.
