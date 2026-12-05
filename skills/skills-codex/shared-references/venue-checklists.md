@@ -1,4 +1,4 @@
-# Venue Checklists for ICLR, NeurIPS, ICML, CoRL, and RSS
+# Venue Checklists for ICLR, NeurIPS, ICML, CoRL, RSS, and IEEE
 
 Use this reference near the end of `paper-plan` and during the final checks in `paper-write`.
 
@@ -68,28 +68,30 @@ Final-check implications:
 
 Planning implications:
 
+- **DESK-REJECT GATE — robotics focus is mandatory.** CoRL's CFP explicitly states: *"submissions should focus on a core robotics problem and demonstrate the relevance of proposed models, algorithms, datasets, and benchmarks to robotics. Submissions without a robotics focus will be returned without review."* This is a desk-reject filter applied before peer review — not a reviewer preference. The paper must (a) be motivated by a core robotics problem, and (b) explicitly demonstrate why the proposed method / dataset / benchmark matters *for robotics specifically*. Generic ML with a robot demo bolted on at the end does not pass this gate. **If the planned contribution is not clearly robotics-grounded, switch venues at plan time — do not try to repackage during writing.** Paper-plan should surface this risk early (e.g., as a `BLOCKED` precondition).
 - Use `\documentclass{article}` with `\usepackage{corl_2026}` (anonymous initial submission, double-blind by default). For camera-ready use `[final]`; for arXiv preprint use `[preprint]`.
 - Citation style is `natbib` (`\citep{}` / `\citet{}`). Bibliography style is auto-set to `corlabbrvnat` by the package — do NOT add a manual `\bibliographystyle{}`.
 - Abstract is **strictly 4-6 sentences in a single paragraph**. Gross violations are corrected at camera-ready.
 - `\keywords{...}` with 2-3 keywords is **mandatory**, placed immediately after the abstract.
 - **Page budget (initial submission): 8 pages main text.** Acknowledgments, References, and Appendix do NOT count. Camera-ready gets one extra page (9 pages main text) to accommodate review feedback.
-- **`\section{Limitations}` is MANDATORY** and counts toward the 8-page limit. It must explicitly cover limiting assumptions, failure modes, and how these could be addressed in future work. Reviewers may reject papers that omit it.
+- **`\section{Limitations}` is MANDATORY** and counts toward the 8-page limit. The CFP requires it to "explicitly describe limiting assumptions, failure modes, and other limitations of the results and experiments and how these might be addressed in the future." A single sentence does not satisfy this — plan a substantive paragraph (or two) addressing each axis explicitly. Reviewers may reject papers that omit it.
 - The Appendix is optional but, when present, should be at the end of the camera-ready PDF — NOT a separate supplementary file. Reviewers are not obligated to read the Appendix; put load-bearing claims in the main paper.
 - CoRL strongly encourages **enough detail in main paper + appendix to let future researchers reproduce the work** — hyperparameters, data, hardware setup, training procedure all explicit.
-- CoRL reviewers strongly prefer **real-robot experiments** or rigorous sim-to-real validation; sim-only work has a high bar and should justify the sim setup. Plan a multi-task or generalization story rather than single-task SOTA.
-- **Video supplementary is critical at CoRL** — reviewers expect demonstration videos. Plan a 2-3 minute video early in the writing phase, not as an afterthought.
+- CoRL reviewers strongly prefer **real-robot experiments** or rigorous sim-to-real validation; sim-only work has a high bar and should justify the sim setup. Plan a multi-task or generalization story rather than single-task SOTA. (Note: this is the *experimental* form of the robotics-focus gate above — passing both gates is required.)
+- **Video supplementary is critical at CoRL** — reviewers expect demonstration videos. Plan a 2-3 minute video early in the writing phase, not as an afterthought. Use `/paper-video` to assemble + gate-check the video (250 MB / 180 s hard limits, h264 + faststart enforced).
 
 Final-check implications:
 
+- **Verify robotics-focus gate.** Confirm the paper's Title, Abstract, and Introduction all frame the contribution as a robotics problem (not "general method, applied to a robot"). The relevance of the proposed method / dataset / benchmark to robotics must be explicit in §1, not buried in §5. If the Abstract could be retitled for a non-robotics ML venue with no content changes, the gate is at risk — flag for the user before submission.
 - Verify abstract is 4-6 sentences and a single paragraph.
 - Verify `\keywords{}` is present and has 2-3 entries.
-- **Verify `\section{Limitations}` exists in the main paper and is substantive (not a sentence).**
+- **Verify `\section{Limitations}` exists in the main paper and is substantive** — must explicitly cover limiting **assumptions**, **failure modes**, and **future mitigations** (the three axes the CFP names). A one-sentence Limitations section fails this gate; flag it as `BLOCKED` rather than warning.
 - Confirm no manual `\bibliographystyle{}` is set (the corl_2026 package handles it).
 - Verify all citations use `\citep` / `\citet`, not `\cite`.
 - Initial submission: `corl_2026` loaded WITHOUT `[final]` / `[preprint]` (anonymous); page count of main text (Title through end of Conclusion or Limitations, whichever is last) ≤ 8.
 - Camera-ready: switch to `\usepackage[final]{corl_2026}`; **author list is NOT anonymous**; page count of main text ≤ 9; Appendix (if any) placed at end of the camera-ready PDF, not a separate file.
 - Camera-ready footer on page 1 must read: `10th Conference on Robot Learning (CoRL 2026), Austin, Texas, USA.` — this is inserted automatically by `\usepackage[final]{corl_2026}`. Verify it appears in the compiled PDF.
-- Confirm video / supplementary materials are referenced in the paper and prepared.
+- Confirm video / supplementary materials are referenced in the paper and prepared. If a video is produced via `/paper-video`, attach the `submission/video/verify.json` artifact (ok=true is the gate).
 - Verify hardware experiments (or sim justification) are discussed with enough detail to reproduce.
 - Confirm at least one task-generalization or cross-scene result is reported.
 
@@ -195,9 +197,50 @@ Final-check implications (Stage 2):
 
 Camera-ready (due 2027-05-14): the site published no camera-ready instructions as of 2026-11-29. From the CFP: restore the authors and acknowledgments, and links to external resources may now be added. Reviews of accepted papers, and the names of their reviewers and chairs, become public.
 
-## IROS / ICRA preferences (robotics IEEE_CONF)
+## IEEE Journal (Transactions / Letters)
 
-IROS and ICRA are submitted through PaperPlaza, whose automated check enforces a stricter page geometry than the generic IEEE conference baseline. The official RAS Author's Kit ships `ieeeconf.cls` (with `root.tex`), **not** `IEEEtran` — the two are not interchangeable, because their text blocks differ in width. If you build on `\documentclass[conference]{IEEEtran}` anyway (which the `ieee_conference.tex` template does), you MUST override its margins; see the first bullet. Beyond geometry, reviewers and the proceedings editors have a few robotics-specific conventions worth respecting:
+Planning implications:
+
+- IEEE journals are typically **not anonymous** — include full author names, affiliations, and IEEE membership status from submission.
+- Use `\documentclass[journal]{IEEEtran}` with `\cite{}` (numeric citations via `cite` package). Do NOT use `natbib`.
+- References **count toward the page limit**. IEEE Transactions typically allow 12-14 pages total; IEEE Letters (e.g., WCL, CL, SPL) typically allow 4-5 pages total. Check the specific journal's author guidelines. **RA-L differs:** it allows up to 8 pages (6 free + 2 paid; ARIS targets ≤ 8 by default), is reviewed double-anonymous, and is first submitted in conference format. See the RA-L section below.
+- Include an `\begin{IEEEkeywords}` block immediately after the abstract.
+- The bibliography style must be `IEEEtran.bst` (produces numeric `[1]` style citations).
+- IEEE journals may require a biosketch (`\begin{IEEEbiography}`) for each author in the camera-ready version.
+- Some IEEE journals require a cover letter addressing how the paper differs from conference versions (if applicable). Draft it with `/cover-note`.
+
+Final-check implications:
+
+- Confirm author names and IEEE membership grades are correct (Member, Senior Member, Fellow).
+- Verify the total page count including references is within the journal's limit.
+- Check that all figures meet IEEE quality requirements: 300 dpi minimum, proper axis labels, readable when printed in grayscale.
+- Ensure the paper uses two-column IEEE format throughout (the `[journal]` option handles this).
+- Verify no `\citep` or `\citet` commands are present — IEEE uses `\cite{}` only.
+- Check that `\bibliographystyle{IEEEtran}` is used.
+
+## IEEE Conference (ICC, GLOBECOM, INFOCOM, ICASSP, etc.)
+
+Planning implications:
+
+- Most IEEE conferences are **not anonymous** (except some like IEEE S&P, and the RAS conferences ICRA and IROS — see IROS / ICRA below). Include full author information.
+- Use `\documentclass[conference]{IEEEtran}` with `\cite{}` (numeric citations).
+- References **count toward the page limit**. Typical limit: 5-6 pages (e.g., ICC, GLOBECOM), some allow up to 8 pages (e.g., INFOCOM). Extra pages may incur additional charges.
+- Include `\begin{IEEEkeywords}` after the abstract.
+- Conference papers do NOT include author biographies.
+- Some IEEE conferences accept 2-page extended abstracts — confirm the paper category before planning.
+
+Final-check implications:
+
+- Verify total page count including references fits within the conference limit.
+- Check that figures are readable at the two-column conference format size.
+- Ensure `\bibliographystyle{IEEEtran}` is used.
+- Verify no `\citep` or `\citet` commands are present.
+- Confirm the correct `\documentclass` option (`[conference]`, not `[journal]`).
+- Some conferences require IEEE copyright notice — check submission portal for specific requirements.
+
+### IROS / ICRA preferences (robotics IEEE_CONF)
+
+IROS and ICRA are submitted through PaperPlaza, whose automated check enforces a stricter page geometry than the generic IEEE conference baseline above. The official RAS Author's Kit ships `ieeeconf.cls` (with `root.tex`), **not** `IEEEtran` — the two are not interchangeable, because their text blocks differ in width. If you build on `\documentclass[conference]{IEEEtran}` anyway (which the `ieee_conference.tex` template does), you MUST override its margins; see the first bullet. Beyond geometry, reviewers and the proceedings editors have a few robotics-specific conventions:
 
 - **Margins are checked automatically, and are the most common silent failure.** On US Letter, PaperPlaza requires **≥ 0.75in (54pt) left, right and bottom margins on every page**, and **≥ 1in (72pt) at the top of page 1** (0.75in top on the rest). `ieeeconf.cls` satisfies this by fixing `\textwidth` at 7.0in. **Stock `IEEEtran[conference]` does not**: it lays out a 7.16in text block (0.68in sides) and starts the title at 0.75in, so *every* paper overruns by ~5pt per side and ~17pt at the top of page 1. When using IEEEtran, put this before `\documentclass` (CLASSINPUT overrides only take effect there) and the `\renewcommand` after it:
   ```latex
@@ -218,16 +261,15 @@ IROS and ICRA are submitted through PaperPlaza, whose automated check enforces a
   \captionsetup[table]{font=footnotesize, labelfont=normalfont, textfont=normalfont}
   ```
   This forces table captions to render in sentence case like figure captions. Do NOT use `\MakeUppercase` / `\uppercase` / `caption=upper`.
-- Page limit is typically 6 pages of content + up to 2 pages of references (8 pages total) — check the current year's CFP.
-- Multimedia attachments (video) are encouraged and submitted via PaperPlaza alongside the PDF.
-- **Keywords must be picked from the IEEE RAS controlled vocabulary.** PaperPlaza requires authors to select from a fixed keyword tree (~300 terms across 30 categories). The `\begin{IEEEkeywords}` block in the PDF should mirror the PaperPlaza selection so the area chair routes the paper correctly. See [`icra-keywords.md`](icra-keywords.md) for the full vocabulary and selection heuristics; run `/pick-keywords` to auto-select 3–5 terms from an abstract.
-- Hardware experiments, real-robot validation, and a clear problem-setup figure are strongly weighted by reviewers.
 - **`\pdfminorversion=4` is required for ICRA PDF upload.** ICRA's submission portal explicitly warns: if you upload a self-generated PDF built by pdfLaTeX, you must add `\pdfminorversion=4` in the preamble (as the very first line, before `\documentclass`), otherwise the generated PDF will be corrupt as far as the portal is concerned. IROS shares the IEEE PDF eXpress toolchain and benefits from the same setting. Add it unconditionally when targeting IROS/ICRA:
   ```latex
   \pdfminorversion=4
   \documentclass[conference]{IEEEtran}
   ```
-- Citation style is `\cite{}` (numeric, via `cite` package); do not use `\citep` / `\citet`.
+- Page limit is typically 6 pages of content + up to 2 pages of references (8 pages total) — check the current year's CFP.
+- Multimedia attachments (video) are encouraged and submitted via PaperPlaza alongside the PDF.
+- **Keywords must be picked from the IEEE RAS controlled vocabulary.** PaperPlaza requires authors to select from a fixed keyword tree (~300 terms across 30 categories). The `\begin{IEEEkeywords}` block in the PDF should mirror the PaperPlaza selection so the area chair routes the paper correctly. See [`icra-keywords.md`](icra-keywords.md) for the full vocabulary and selection heuristics; run `/pick-keywords` to auto-select 3–5 terms from an abstract.
+- Hardware experiments, real-robot validation, and a clear problem-setup figure are strongly weighted by reviewers.
 - **ICRA and IROS are double-anonymous.** The ICRA 2027 CFP says: "ICRA applies the double anonymous review process as defined by RAS", and IROS uses double-anonymous review as well. Follow the RAS rules listed in the RA-L section below: no names or affiliations, no acknowledgments or funding until acceptance, neutral self-citations, and no identifying links, logos or faces.
 - **AI-content disclosure in Acknowledgments (ICRA policy).** If AI systems generated any text, figures, images, or code in the paper, disclose it in the `\section*{Acknowledgments}` (or `\section*{Acknowledgment}`) section. Grammar/editing polish by AI does NOT require disclosure — only *generated content*. Example wording: "Portions of the [text / figures / code] were generated with the assistance of [system name]; all content was reviewed and verified by the authors." Do NOT bury the disclosure in the appendix, a footnote, or a paragraph before the acknowledgments — reviewers/PC look for it inside the acknowledgments section specifically. The acknowledgments section itself does not count against the page limit at IROS/ICRA (it sits between the last content section and references).
 
@@ -235,13 +277,13 @@ IROS and ICRA are submitted through PaperPlaza, whose automated check enforces a
 
 Checked 2026-10-14 against the RAS pages: RA-L *Information for Authors*, *FAQ* and *Final Submission Checklist*; *Rules for the Double-Anonymous Review Process*; *Guidelines for Generative AI Usage*; and the ICRA 2027 Call for Papers. RAS revises these, so re-check them before submitting.
 
-RA-L is a journal, but the version you submit for review is formatted as a RAS **conference** manuscript.
+RA-L is a journal, but the version you submit for review is formatted as a RAS **conference** manuscript. The generic "IEEE Journal" section above does not apply until after acceptance.
 
 Planning implications:
 
 - **Two formats for one paper.** For the initial submission, use `\documentclass[letterpaper, 10 pt, conference]{ieeeconf}`. RA-L says: "For compatibility reasons, the first submission to the Letters will be formatted as a RAS conference manuscript." In ARIS, start from `ieee_conference.tex` (`IEEE_CONF`), **not** `ieee_journal.tex`. That template is `IEEEtran` with overrides that reproduce `ieeeconf`'s page geometry (see IROS / ICRA above), and RA-L is uploaded through the same PaperPlaza system (`ras.papercept.net/journals/ral`). PaperPlaza checks the uploaded PDF, not which class produced it. If you want no risk at all, use the official `ieeeconf.zip` linked from RA-L's page. Only after acceptance do you switch to `\documentclass[letterpaper, 10 pt, journal, twoside]{IEEEtran}` (see Camera-ready below).
-- **Page budget: up to 8 pages by default, everything included.** RA-L says: "Letters are six pages long in two-column IEEE format ... with up to two extra pages allowed at a charge ($175 per extra page)". It also says: "These page limits include everything needed for publication, e.g., figures, tables, and any appendices", so references are not exempt. PaperPlaza rejects files longer than 8 pages. **Default to `MAX_PAGES = 8`**: any length up to 8 pages is acceptable. Do not cut the paper to 6 (or 7) pages on your own to avoid the charge; tighten to 6 or 7 only when the user explicitly asks for it. If the paper runs past 6 pages, note the $175-per-page charge once in the report, but do not shrink the paper because of it. This budget differs from the 4–5 pages typical of communications Letters.
-- **Double-anonymous review.** RAS has applied this to its fully sponsored journals since 2025-01-01, and a violation can lead to a desk rejection. It overrides the generic "IEEE is not anonymous" default, so set `ANONYMOUS = true` for RA-L until acceptance. Rules:
+- **Page budget: up to 8 pages by default, everything included.** RA-L says: "Letters are six pages long in two-column IEEE format ... with up to two extra pages allowed at a charge ($175 per extra page)". It also says: "These page limits include everything needed for publication, e.g., figures, tables, and any appendices", so references are not exempt. PaperPlaza rejects files longer than 8 pages. **Default to `MAX_PAGES = 8`**: any length up to 8 pages is acceptable. Do not cut the paper to 6 (or 7) pages on your own to avoid the charge; tighten to 6 or 7 only when the user explicitly asks for it. If the paper runs past 6 pages, note the $175-per-page charge once in the report, but do not shrink the paper because of it. This budget differs from the 4–5 pages typical of communications Letters mentioned in the IEEE Journal section.
+- **Double-anonymous review.** RAS has applied this to its fully sponsored journals since 2025-01-01, and a violation can lead to a desk rejection. It overrides "IEEE journals are typically not anonymous" above, so set `ANONYMOUS = true` for RA-L until acceptance. Rules:
   - Do not include a cover page. RA-L says: "Please leave space for an author byline, but do not include the author information." Fill the byline with a placeholder such as `Anonymous Authors`, not invisible text, so reviewers can see that the authors are withheld on purpose.
   - Do not put names or affiliations anywhere, including the supplementary material and the PDF metadata. Watch out for `\hypersetup{pdfauthor=...}`.
   - Include acknowledgments to people or funding agencies only after acceptance.
@@ -281,7 +323,7 @@ Final-check implications (initial submission):
   - no GitHub, YouTube or lab URLs appear;
   - figures and the video have no logos, and faces are blurred.
 - 2–5 keywords appear beneath the abstract, and the first two are from the RA-L set.
-- All fonts are embedded and none are Type 3 (check with `pdffonts main.pdf`).
+- All fonts are embedded and none are Type 3 (see `camera-ready-prep/references/ras-papercept.md`).
 
 Camera-ready (after acceptance):
 
