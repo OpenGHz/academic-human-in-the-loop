@@ -40,4 +40,5 @@ Use this skill in two situations:
 ## 5. The abstract in the OpenReview form
 
 - Submission and review both run on OpenReview (`roboticsfoundation.org/RSS/2027/Conference`).
-- The abstract box is not LaTeX: remove `\cite`, `\ref`, labels and comments, and check that it renders correctly in OpenReview's preview before submitting.
+- The Abstract field renders TeX math and Markdown. Checked 2026-12-05 against the RSS 2027 submission form, whose field says "Add TeX formulas using the following formats: $In-line Formula$ or $$Block Formula$$", sets `markdown: true`, and caps the text at 5000 characters. The Title field takes the same TeX formulas.
+- Paste math as `$...$` or `$$...$$`, exactly as in the paper. Text outside the delimiters is Markdown: remove `\cite`, `\ref`, labels and comments, write text-mode macros such as `\,`, `\%` and `~` as plain characters, and check the rendering in OpenReview's preview before submitting.
