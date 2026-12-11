@@ -43,7 +43,7 @@ Add to `~/.codex/settings.json`:
 
 | Provider | LLM_BASE_URL | LLM_MODEL |
 |----------|--------------|-----------|
-| **OpenAI** | `https://api.openai.com/v1` | `gpt-6.1-sol`, `gpt-6-astra` |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-6.2-sol`, `gpt-6.2-astra` |
 | **DeepSeek** | `https://api.deepseek.com/v1` | `deepseek-chat`, `deepseek-reasoner` |
 | **MiniMax** | `https://api.minimax.io/v1` | `MiniMax-M3` |
 | **Kimi (Moonshot)** | `https://api.moonshot.cn/v1` | `moonshot-v1-8k`, `moonshot-v1-32k` |
@@ -52,7 +52,7 @@ Add to `~/.codex/settings.json`:
 | **阿里云百炼** | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-max` |
 | **零一万物** | `https://api.lingyiwanwu.com/v1` | `yi-large` |
 
-The `llm-chat` server defaults to `gpt-6.1-sol`. When `LLM_FALLBACK_MODEL` is
+The `llm-chat` server defaults to `gpt-6.2-sol`. When `LLM_FALLBACK_MODEL` is
 unset, the 504-timeout fallback inherits `LLM_MODEL` (so it is not a fixed,
 different model). Calls to `api.openai.com` automatically use
 `max_completion_tokens`; third-party OpenAI-compatible endpoints use
@@ -96,7 +96,7 @@ curl -s "https://api.openai.com/v1/chat/completions" \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ${LLM_API_KEY}" \
   -d '{
-    "model": "gpt-6.1-sol",
+    "model": "gpt-6.2-sol",
     "messages": [
       {"role": "system", "content": "You are a senior ML reviewer..."},
       {"role": "user", "content": "[review prompt]"}

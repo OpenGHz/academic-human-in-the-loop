@@ -89,7 +89,7 @@ def resolve_route(
     if backend in LEGACY_BACKENDS:
         transport = "legacy"
     elif backend == "codex":
-        selected_model = selected_model or "gpt-6-astra"
+        selected_model = selected_model or "gpt-6.2-astra"
         selected_effort = selected_effort or ("ultra" if tier == "deep" else "xhigh")
         if selected_effort not in {"xhigh", "max", "ultra"}:
             raise ValueError("Codex reviewer effort must be xhigh, max, or ultra")

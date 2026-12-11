@@ -28,7 +28,7 @@ reproducible build: a compose script, the raw panels with their shot plan, and a
   finishes; when the footage would end first, shorten the page instead of holding a frozen
   frame; on a page whose rows play in turn, the first row starts at once, a waiting row is
   dimmed, and the numbers to be compared show from the start.
-- **REVIEWER** = a secondary Codex agent, `gpt-6-astra` at `xhigh`, read-only, one agent for
+- **REVIEWER** = a secondary Codex agent, `gpt-6.2-astra` at `xhigh`, read-only, one agent for
   the whole job (save its id).
 
 ## Workflow
@@ -157,7 +157,7 @@ scope-limits block from
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: xhigh
   message: |
     Review the supplementary video generator <script> (read-only).

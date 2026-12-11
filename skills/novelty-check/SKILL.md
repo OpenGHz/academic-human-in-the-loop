@@ -22,7 +22,7 @@ Check whether a proposed method/idea has already been done in the literature: **
 
 ## Constants
 
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via Codex MCP. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- REVIEWER_MODEL = `gpt-6.2-astra` — Model used via Codex MCP. For `backend=codex`, use an OpenAI model (e.g., `gpt-6.2-astra`, `gpt-6.2-sol`)
 - **PRIOR_ART = none** — Optional pre-loaded prior-art set that seeds the check. When supplied, these papers are treated as known prior art in **Phase A.5** *before* the skill runs its own web search, so a prior `/research-lit` survey (or any curated list) widens coverage and reduces missed prior work. Accepts a file path (`references.bib`, a landscape `.md`, or a `research-wiki/` directory) or an inline comma/semicolon-separated paper list. Default `none` = behave exactly as before (web-only, self-contained).
 - **OUTPUT = `idea-stage/IDEA_REPORT.md`** — The single W1 deliverable the Novelty Report (Phase D.6) lands in. When novelty-check is the **entry point** (no upstream `/idea-creator`) it **owns and creates** this report — a lone mature idea is just the `NUM_IDEAS=1` case of the same schema; a second idea checked later is **appended** as another ranked entry. Override the path with `— output:`; `— no-save` prints only; `— composed:` folds into an orchestrator's existing report.
 
@@ -92,7 +92,7 @@ send only the file path:
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     Read the novelty dossier at <absolute path to NOVELTY_DOSSIER.md> and

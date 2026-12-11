@@ -60,7 +60,7 @@ This skill is most valuable for **theory papers** with ≥5 theorem-class enviro
 
 ## Constants
 
-- **REVIEWER_MODEL** = `gpt-6-astra` (default; specify `gpt-5.4` if you want to fall back to the legacy default). Reviewer reasoning effort = `ultra` for the deep-audit core threads (capability fallback never below `xhigh`).
+- **REVIEWER_MODEL** = `gpt-6.2-astra` (default; specify `gpt-5.4` if you want to fall back to the legacy default). Reviewer reasoning effort = `ultra` for the deep-audit core threads (capability fallback never below `xhigh`).
 - **CONTEXT_POLICY** = `fresh` (REVIEWER_BIAS_GUARD).  Each thread is a fresh `spawn_agent` call.  **Never** use `send_input`.  No prior review summary, fix list, or executor explanation enters either prompt.
 - **ATTACK_LENGTH** = approximately 200 words (do not exceed 250).  Single coherent argument, not a list.
 - **DEFENSE_DECOMPOSITION** = 3-7 atomic rejection points extracted from the attack memo.  Each gets its own classification.
@@ -107,7 +107,7 @@ Invoke `spawn_agent` (NOT `send_input`) with the following prompt structure. Use
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: ultra
   message: |
     You are simulating a hostile NeurIPS / ICLR / ICML reviewer for a paper.
@@ -167,7 +167,7 @@ Invoke a second `spawn_agent` call (still NOT `send_input` — Thread 2 is indep
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: ultra
   message: |
     You are an independent area-chair adjudicator examining whether the
@@ -249,7 +249,7 @@ Compose the human-readable report `<paper-dir>/KILL_ARGUMENT.md`:
 # Kill Argument Report — <paper title>
 
 **Date**: <YYYY-MM-DD>
-**Reviewer model**: gpt-6-astra ultra, fresh agents (no send_input)
+**Reviewer model**: gpt-6.2-astra ultra, fresh agents (no send_input)
 **Attack agent**: <agent_id 1>
 **Adjudicator agent**: <agent_id 2>
 **Verdict**: <PASS / WARN / FAIL / NOT_APPLICABLE / BLOCKED / ERROR> (`reason_code: <...>`)
@@ -295,9 +295,9 @@ ARIS Audit Artifact Schema (`shared-references/assurance-contract.md`):
   },
   "trace_path": ".aris/traces/kill-argument/<date>_run<NN>/",
   "agent_id": "<defense agent_id — primary; attack agent_id in details>",
-  "executor_model": "codex-gpt-6-astra",
+  "executor_model": "codex-gpt-6.2-astra",
   "executor_family": "openai",
-  "reviewer_model": "gpt-6-astra",
+  "reviewer_model": "gpt-6.2-astra",
   "reviewer_family": "openai",
   "review_independence": "<actual family comparison>",
   "acceptance_status": "<actual acceptance status>",
