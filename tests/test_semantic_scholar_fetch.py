@@ -127,3 +127,14 @@ def test_retry_delay_caps_http_date_and_falls_back_on_garbage():
 
     malformed = SimpleNamespace(headers={"Retry-After": "soon"})
     assert semantic_scholar_fetch._retry_delay(malformed, 1) == 3.0
+
+
+def test_retry_delay_uses_exponential_backoff_without_header():
+    semantic_scholar_fetch = load_module()
+    no_header = SimpleNamespace(headers={})
+
+    assert semantic_scholar_fetch._retry_delay(no_header, 0) == 1.5
+    assert semantic_scholar_fetch._retry_delay(no_header, 1) == 3.0
+    assert semantic_scholar_fetch._retry_delay(no_header, 2) == 6.0
+    # 1.5 * 2**6 = 96 s, capped by the shared 90 s ceiling.
+    assert semantic_scholar_fetch._retry_delay(no_header, 6) == 90.0

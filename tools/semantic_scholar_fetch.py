@@ -93,10 +93,10 @@ def _retry_delay(exc: Exception | None, attempt: int, *, base: float = 1.5) -> f
     """Seconds to wait before retry number `attempt` (0-based).
 
     Honor the server's ``Retry-After`` (delta-seconds or HTTP-date) when present;
-    otherwise back off linearly. Semantic Scholar commonly sends ``Retry-After``
-    in the tens of seconds on 429, so the fixed 1.5 s backoff guarantees another
-    429. The cap keeps a clock-skewed header from stalling the caller for an
-    unbounded time.
+    otherwise back off exponentially (1.5 s, 3 s, 6 s, ...). Semantic Scholar
+    commonly sends ``Retry-After`` in the tens of seconds on 429, so a fixed
+    short backoff guarantees another 429. The cap keeps a clock-skewed header
+    from stalling the caller for an unbounded time.
     """
     headers = getattr(exc, "headers", None)
     if headers is not None:
@@ -117,7 +117,7 @@ def _retry_delay(exc: Exception | None, attempt: int, *, base: float = 1.5) -> f
                     delay = (parsed - now).total_seconds()
             if delay is not None:
                 return min(max(delay, 0.0), _MAX_RETRY_AFTER_SECONDS)
-    return base * (attempt + 1)
+    return min(base * (2 ** attempt), _MAX_RETRY_AFTER_SECONDS)
 
 
 def _request_json(url: str, *, retries: int = 2, timeout: int = _DEFAULT_TIMEOUT) -> dict[str, Any]:
