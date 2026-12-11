@@ -28,7 +28,7 @@ reproducible build: a compose script, the raw panels with their shot plan, and a
   finishes; when the footage would end first, shorten the page instead of holding a frozen
   frame; on a page whose rows play in turn, the first row starts at once, a waiting row is
   dimmed, and the numbers to be compared show from the start.
-- **REVIEWER** = `gpt-6-astra` at `xhigh`, read-only, one thread for the whole job.
+- **REVIEWER** = `gpt-6.2-astra` at `xhigh`, read-only, one thread for the whole job.
 
 ## Workflow
 
@@ -156,7 +156,7 @@ scope-limits block from
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   config: {"model_reasoning_effort": "xhigh"}
   sandbox: read-only
   prompt: |

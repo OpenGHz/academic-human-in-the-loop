@@ -46,7 +46,7 @@ Writer choice is independent of reviewer routing. Accept user/project preference
 
 - **VENUE = (unset)** — Target venue. No default. Resolve before Phase 1: **`— venue:` argument > a venue the inputs already name > ask the user**. Inputs, in order: the `## Target Venue` section of `NARRATIVE_REPORT.md` or of the narrative document passed in `$ARGUMENTS` (e.g. `STORY.md`); the `**Venue**` line of an existing `PAPER_PLAN.md` when resuming from it; a venue named in the topic text (a `DATA_NEEDED` marker or the template placeholder `[Venue] [Year]` is not a venue). Do not prompt to confirm a venue the argument or inputs supply. When none does, ask once at launch, even with `AUTO_PROCEED=true` — a missing venue is missing input, not a phase approval. If no one can answer, do not guess and do not wait: report `VENUE NOT SPECIFIED — paper writing deferred` and stop before Phase 1, as `/research-pipeline` does. Options: `ICLR`, `NeurIPS`, `ICML`, `CVPR`, `ACL`, `AAAI`, `ACM`, `CORL` (Conference on Robot Learning, PMLR), `RSS` (Robotics: Science and Systems), `IEEE_JOURNAL` (IEEE Transactions / Letters), `IEEE_CONF` (IEEE conferences). Affects style file, page limit, citation format. For RSS, also resolve `RSS_STAGE`: `2` when the venue string or the arguments say Stage 2 / final submission, or the inputs include the Metareview or Extension Charter; otherwise `1`, the 5+1-page Extended Abstract. See the RSS section of `../shared-references/venue-checklists.md`.
 - **MAX_IMPROVEMENT_ROUNDS = 2** — Number of review→fix→recompile rounds in the improvement loop.
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via Codex MCP for plan review, figure review, writing review, and improvement loop.
+- **REVIEWER_MODEL = `gpt-6.2-astra`** — Model used via Codex MCP for plan review, figure review, writing review, and improvement loop.
 - **AUTO_PROCEED = true** — Auto-continue between phases. Set `false` to pause and wait for user approval after each phase.
 - **HUMAN_CHECKPOINT = false** — When `true`, the improvement loop (Phase 5) pauses after each round's review to let you see the score and provide custom modification instructions. When `false` (default), the loop runs fully autonomously. Passed through to `/auto-paper-improvement-loop`.
 - **ILLUSTRATION = `figurespec`** — Architecture/illustration generator for Phase 2b: `figurespec` (default, deterministic JSON→SVG via `/figure-spec`, best for architecture/workflow/topology), `gemini` (AI-generated via `/paper-illustration`, best for qualitative method illustrations; needs `GEMINI_API_KEY`), `mermaid` (Mermaid syntax via `/mermaid-diagram`, free, best for flowcharts), or `false` (skip Phase 2b, manual only).
@@ -126,7 +126,7 @@ If `$ARGUMENTS` has no `— venue:`, append `— venue: <VENUE>` with the resolv
 - Design section structure (5-8 sections depending on paper type)
 - Plan figure/table placement with data sources
 - Scaffold citation structure
-- GPT-6-Astra reviews the plan for completeness
+- GPT-6.2-Astra reviews the plan for completeness
 
 **Output:** `PAPER_PLAN.md` with section plan, figure plan, citation scaffolding.
 
@@ -213,7 +213,7 @@ Invoke `/paper-figure` to generate data-driven plots and tables:
 - Generate matplotlib/seaborn plots from JSON/CSV data
 - Generate LaTeX comparison tables
 - Create `figures/latex_includes.tex` for easy insertion
-- GPT-6-Astra reviews figure quality and captions
+- GPT-6.2-Astra reviews figure quality and captions
 
 **Output:** `figures/` directory with PDFs, generation scripts, and LaTeX snippets.
 
@@ -301,7 +301,7 @@ Invoke `/paper-write` to generate section-by-section LaTeX, forwarding any write
 - Clean stale files from previous section structures
 - Automated bib cleaning (remove uncited entries)
 - De-AI polish (remove "delve", "pivotal", "landscape"...)
-- GPT-6-Astra reviews each section for quality
+- GPT-6.2-Astra reviews each section for quality
 
 **Output:** `paper/` directory with `main.tex`, `sections/*.tex`, `references.bib`, `math_commands.tex`.
 
@@ -354,7 +354,7 @@ Shall I proceed with the improvement loop?
 ```
 if paper contains \begin{theorem} or \begin{lemma} or \begin{proof}:
     Run /proof-checker "paper/"
-    This invokes GPT-6-Astra xhigh to:
+    This invokes GPT-6.2-Astra xhigh to:
     - Verify all proof steps (hypothesis discharge, interchange justification, etc.)
     - Check for logic gaps, quantifier errors, missing domination conditions
     - Attempt counterexamples on key lemmas
@@ -397,9 +397,9 @@ Invoke `/auto-paper-improvement-loop` to polish the paper, forwarding the same w
 
 **What this does (2 rounds):**
 
-**Round 1:** GPT-6-Astra xhigh reviews the full paper → identifies CRITICAL/MAJOR/MINOR issues → Claude Code implements fixes → recompile → save `main_round1.pdf`
+**Round 1:** GPT-6.2-Astra xhigh reviews the full paper → identifies CRITICAL/MAJOR/MINOR issues → Claude Code implements fixes → recompile → save `main_round1.pdf`
 
-**Round 2:** GPT-6-Astra xhigh re-reviews the recompiled draft cold (fresh review — no fix summaries, no conversation carry-over) → identifies remaining issues → Claude Code implements fixes → recompile → save `main_round2.pdf`
+**Round 2:** GPT-6.2-Astra xhigh re-reviews the recompiled draft cold (fresh review — no fix summaries, no conversation carry-over) → identifies remaining issues → Claude Code implements fixes → recompile → save `main_round2.pdf`
 
 **Typical improvements (calibration cuts both ways):**
 - Fix assumption-model mismatches

@@ -89,7 +89,7 @@ Write directly to `docs/tutorials/<slug>_tutorial.md`. Follow the style guide an
 
 ### Step 3 — Fresh selected math/code review (Codex default xhigh; same-family stays provisional)
 
-Invoke `spawn_agent` with `model: gpt-6-astra`, `reasoning_effort: xhigh`, and a fresh thread. Do not reuse prior reviewer context.
+Invoke `spawn_agent` with `model: gpt-6.2-astra`, `reasoning_effort: xhigh`, and a fresh thread. Do not reuse prior reviewer context.
 
 Reviewer prompt:
 

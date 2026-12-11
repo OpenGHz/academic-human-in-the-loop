@@ -87,9 +87,9 @@ If the topic is too broad to fit in one cheat sheet, **stop and ask the user to 
 
 Write directly to `docs/tutorials/<slug>_tutorial.md`. Follow the style guide and requested depth. Finish when the core concepts, derivations, runnable examples and distinct interview questions are explained clearly; remove repetition rather than filling a length target.
 
-### Step 3 — Cross-model math/code review (codex gpt-6-astra xhigh, FRESH thread)
+### Step 3 — Cross-model math/code review (codex gpt-6.2-astra xhigh, FRESH thread)
 
-Invoke `mcp__codex__codex` with `model: gpt-6-astra`, `config: {model_reasoning_effort: xhigh}`, `sandbox: read-only`, fresh thread (never `codex-reply`).
+Invoke `mcp__codex__codex` with `model: gpt-6.2-astra`, `config: {model_reasoning_effort: xhigh}`, `sandbox: read-only`, fresh thread (never `codex-reply`).
 
 Reviewer prompt:
 

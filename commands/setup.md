@@ -72,6 +72,6 @@ cat ~/.aris/repo
   call each other by their short names internally; only what the user types
   carries the `aris:` prefix.
 - The reviewer model comes from `~/.codex/config.toml` (ARIS assumes
-  `gpt-6-astra` at `xhigh`); nothing here changes it.
+  `gpt-6.2-astra` at `xhigh`); nothing here changes it.
 - Updates: `claude plugin update aris@aris`. Setup does not need re-running
   after an update.

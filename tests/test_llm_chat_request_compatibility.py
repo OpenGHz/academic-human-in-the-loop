@@ -46,7 +46,7 @@ def load_server(extra_env=None, *, omit=()):
 def mock_http_response(
     content="review text",
     *,
-    model="gpt-6.1-sol",
+    model="gpt-6.2-sol",
     finish_reason="stop",
     status_code=200,
 ):
@@ -129,8 +129,8 @@ def sent_payload(client):
 
 def test_default_model_and_fallback_when_both_unset():
     server = load_server(omit=("LLM_MODEL", "LLM_FALLBACK_MODEL"))
-    assert server.DEFAULT_MODEL == "gpt-6.1-sol"
-    assert server.FALLBACK_MODEL == "gpt-6.1-sol"
+    assert server.DEFAULT_MODEL == "gpt-6.2-sol"
+    assert server.FALLBACK_MODEL == "gpt-6.2-sol"
 
 
 def test_configured_model_is_honored_by_default_and_inherited_fallback():
@@ -144,12 +144,12 @@ def test_configured_model_is_honored_by_default_and_inherited_fallback():
 def test_explicit_fallback_model_override_wins():
     server = load_server(
         {
-            "LLM_MODEL": "gpt-6.1-sol",
-            "LLM_FALLBACK_MODEL": "gpt-6-astra",
+            "LLM_MODEL": "gpt-6.2-sol",
+            "LLM_FALLBACK_MODEL": "gpt-6.2-astra",
         }
     )
-    assert server.DEFAULT_MODEL == "gpt-6.1-sol"
-    assert server.FALLBACK_MODEL == "gpt-6-astra"
+    assert server.DEFAULT_MODEL == "gpt-6.2-sol"
+    assert server.FALLBACK_MODEL == "gpt-6.2-astra"
 
 
 def test_existing_configured_model_override_reaches_request():
@@ -185,9 +185,9 @@ def test_official_openai_review_uses_max_completion_tokens():
     server = load_server()
     server.REVIEW_FALLBACK_ENABLED = True
 
-    client = mock_client(mock_http_response("Strict review", model="gpt-6-astra"))
+    client = mock_client(mock_http_response("Strict review", model="gpt-6.2-astra"))
     with patch.object(server.httpx, "Client", return_value=client):
-        response = call_review(server, model="gpt-6-astra")
+        response = call_review(server, model="gpt-6.2-astra")
 
     assert not response["result"].get("isError", False)
     payload = sent_payload(client)

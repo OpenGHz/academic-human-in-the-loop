@@ -9,7 +9,7 @@
 - reviewer-heavy skill 的默认 reviewer 契约：
   - 首轮：`spawn_agent`
   - 续接：`send_input`
-  - 模型：`gpt-6-astra`；deep 审阅 `ultra`，regular 审阅 `xhigh`
+  - 模型：`gpt-6.2-astra`；deep 审阅 `ultra`，regular 审阅 `xhigh`
   - 基础 Codex 自审：`review_independence: same-family`、
     `acceptance_status: provisional`
   - 其他 reviewer：在完整包中选择后端；验收取决于实际模型身份、已完成的审阅范围及对应 gate

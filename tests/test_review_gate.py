@@ -298,7 +298,7 @@ def test_codex_finalizer_positive_stops_but_identity_remains_declared() -> None:
         verdict="ready",
         requires_external_acquittal=True,
         executor_model="claude-sonnet-4.5",
-        reviewer_model="gpt-6-astra",
+        reviewer_model="gpt-6.2-astra",
     )
 
     assert transition.decision == "stop"
@@ -313,7 +313,7 @@ def test_same_family_finalizer_fails_closed() -> None:
         verdict="ready",
         requires_external_acquittal=True,
         executor_model="gpt-5.4",
-        reviewer_model="gpt-6-astra",
+        reviewer_model="gpt-6.2-astra",
     )
 
     assert transition.decision == "review_unavailable"
@@ -350,7 +350,7 @@ def test_explicit_manual_positive_still_rejects_same_family() -> None:
         score=7,
         verdict="ready",
         executor_model="gpt-5.4",
-        reviewer_model="gpt-6-astra",
+        reviewer_model="gpt-6.2-astra",
         manual_identity_reported=True,
     )
 
@@ -368,7 +368,7 @@ NEW_REVIEWERS = [
 def _reported_review(backend: str, reviewer: str, **overrides):
     arguments = dict(
         round_backend=backend, score=8, verdict="ready",
-        executor_model="gpt-6-astra", reviewer_model=reviewer,
+        executor_model="gpt-6.2-astra", reviewer_model=reviewer,
         review_completed=True, review_scope_complete=True, review_status="ok",
     )
     arguments.update(overrides)
@@ -440,7 +440,7 @@ def test_reported_route_accepts_successful_status_spellings(status: str) -> None
 @pytest.mark.parametrize(("backend", "reviewer"), NEW_REVIEWERS)
 def test_reported_route_cli_requires_explicit_completion_and_scope(backend: str, reviewer: str) -> None:
     base = [sys.executable, str(MODULE_PATH), "--round-backend", backend,
-            "--score", "8", "--verdict", "ready", "--executor-model", "gpt-6-astra",
+            "--score", "8", "--verdict", "ready", "--executor-model", "gpt-6.2-astra",
             "--reviewer-model", reviewer, "--review-status", "success"]
     missing = subprocess.run(base, capture_output=True, text=True, check=True)
     complete = subprocess.run(base + ["--review-completed", "--review-scope-complete"],

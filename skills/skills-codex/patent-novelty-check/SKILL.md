@@ -24,7 +24,7 @@ Adapted from `/novelty-check` for patent legal standards. Research novelty is NO
 
 ## Constants
 
-- `REVIEWER_MODEL = gpt-6-astra` — Fresh Codex examiner; same-family provisional in the base mirror
+- `REVIEWER_MODEL = gpt-6.2-astra` — Fresh Codex examiner; same-family provisional in the base mirror
 - `NOVELTY_STANDARD = patent` — Always use legal patentability standard, not research contribution standard
 
 ## Inputs
@@ -93,7 +93,7 @@ Call `REVIEWER_MODEL` via a dedicated Codex reviewer agent at xhigh reasoning:
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: xhigh
   message: |
     You are a senior patent examiner at the [USPTO/CNIPA/EPO].
@@ -147,7 +147,7 @@ Write `patent/NOVELTY_ASSESSMENT.md`:
 [combination analysis with motivation to combine]
 
 ### Review-Independence Metadata
-[summary of GPT-6-Astra examiner feedback]
+[summary of GPT-6.2-Astra examiner feedback]
 
 ### Recommended Claim Amendments
 [If claims need modification to overcome prior art, suggest specific amendments]

@@ -254,7 +254,7 @@ same rules and do not manufacture an accepted result when the helper is absent.
   "timestamp": "2026-04-15T14:31:00+08:00",
   "tool": "mcp__codex__codex",
   "backend": "codex",
-  "model": "gpt-6-astra",
+  "model": "gpt-6.2-astra",
   "config": {
     "model_reasoning_effort": "xhigh"
   },
@@ -264,7 +264,7 @@ same rules and do not manufacture an accepted result when the helper is absent.
     "results/table1.csv"
   ],
   "prompt": "<full prompt text>",
-  "reviewer_model": "gpt-6-astra",
+  "reviewer_model": "gpt-6.2-astra",
   "review_independence": "unknown",
   "acceptance_status": "provisional",
   "review_completed": false,
@@ -375,7 +375,7 @@ The reviewer's full response, verbatim. No truncation, no summarization.
   "purpose": "round-1-review",
   "timestamp": "2026-04-15T14:33:00+08:00",
   "thread_id": "019d8fe0-b25d-...",
-  "model": "gpt-6-astra",
+  "model": "gpt-6.2-astra",
   "model_family": "openai",
   "executor_model": null,
   "executor_model_source": "unavailable",
@@ -386,7 +386,7 @@ The reviewer's full response, verbatim. No truncation, no summarization.
   "reviewer_profile": null,
   "duration_ms": 142000,
   "status": "ok",
-  "reviewer_model": "gpt-6-astra",
+  "reviewer_model": "gpt-6.2-astra",
   "review_independence": "unknown",
   "acceptance_status": "provisional",
   "review_completed": false,

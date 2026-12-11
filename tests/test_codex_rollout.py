@@ -20,7 +20,7 @@ def _event(kind: str, payload: dict | None = None) -> str:
     return json.dumps({"timestamp": "2026-10-26T09:10:13Z", "type": kind, "payload": payload or {}})
 
 
-def _turn(turn_id: str, prompt: str, reply: str | None, model: str = "gpt-6-astra") -> list[str]:
+def _turn(turn_id: str, prompt: str, reply: str | None, model: str = "gpt-6.2-astra") -> list[str]:
     lines = [
         _event("event_msg", {"type": "task_started", "turn_id": turn_id}),
         _event("response_item", {"type": "message", "role": "user", "content": [
@@ -52,7 +52,7 @@ def _save(tmp_path: Path, home: Path, *args: str) -> subprocess.CompletedProcess
     project.mkdir(exist_ok=True)
     return subprocess.run(
         ["bash", str(TRACE_SCRIPT), "--skill", "novelty-check", "--purpose", "review",
-         "--model", "gpt-6-astra", "--thread-id", THREAD, *args],
+         "--model", "gpt-6.2-astra", "--thread-id", THREAD, *args],
         cwd=project, text=True, capture_output=True, env={**os.environ, "CODEX_HOME": str(home)},
     )
 
@@ -76,7 +76,7 @@ def test_trace_holds_the_reviewers_own_text_and_reported_model(tmp_path: Path) -
     assert response == reply
     # save_trace.sh stores every prompt with a trailing newline (its here-string).
     assert meta["prompt"] == "Read the dossier at /p/D.md.\n"  # environment block left out
-    assert meta["model"] == "gpt-6-astra"
+    assert meta["model"] == "gpt-6.2-astra"
     assert meta["effort"] == "xhigh"
 
 

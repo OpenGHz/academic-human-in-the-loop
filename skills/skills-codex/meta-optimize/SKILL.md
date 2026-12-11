@@ -205,13 +205,13 @@ For each optimization target, generate a concrete diff:
 
 ### Step 4: Fresh Review of Patches (same-family stays provisional)
 
-Send each patch to GPT-6-Astra xhigh for adversarial review:
+Send each patch to GPT-6.2-Astra xhigh for adversarial review:
 
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: xhigh
   message: |
     You are reviewing a proposed optimization to an ARIS SKILL.md file.

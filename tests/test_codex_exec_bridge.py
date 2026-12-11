@@ -91,10 +91,10 @@ class ArgvTests(unittest.TestCase):
         self.assertEqual(flags, ["-c", 'model_reasoning_effort="ultra"', "-c", "features.x=true"])
 
     def test_new_thread_argv(self):
-        argv = self.m.build_argv({"model": "gpt-6-astra", "sandbox": "read-only", "cwd": "/w",
+        argv = self.m.build_argv({"model": "gpt-6.2-astra", "sandbox": "read-only", "cwd": "/w",
                                   "config": {"model_reasoning_effort": "xhigh"}})
         self.assertEqual(argv[1:], ["exec", "--skip-git-repo-check", "--json", "--cd", "/w", "--sandbox", "read-only",
-                                    "-m", "gpt-6-astra", "-c", 'model_reasoning_effort="xhigh"', "-"])
+                                    "-m", "gpt-6.2-astra", "-c", 'model_reasoning_effort="xhigh"', "-"])
 
     def test_resume_argv_reapplies_settings_without_cd(self):
         argv = self.m.build_argv({"model": "gpt-5.5", "sandbox": "read-only", "cwd": "/w",
@@ -183,7 +183,7 @@ class BridgeTests(unittest.TestCase):
                          ["read-only", "workspace-write", "danger-full-access"])
 
     def test_call_result_shape_and_prompt_on_stdin(self):
-        r = self.bridge.call(3, "codex", {"prompt": "hello there", "model": "gpt-6-astra", "sandbox": "read-only",
+        r = self.bridge.call(3, "codex", {"prompt": "hello there", "model": "gpt-6.2-astra", "sandbox": "read-only",
                                           "config": {"model_reasoning_effort": "ultra"}})
         result = r["result"]
         self.assertNotIn("isError", result)
@@ -193,7 +193,7 @@ class BridgeTests(unittest.TestCase):
         call = self.fake_calls()[0]
         self.assertEqual(call["prompt"], "hello there")
         self.assertEqual(call["argv"], ["exec", "--skip-git-repo-check", "--json", "--sandbox", "read-only",
-                                        "-m", "gpt-6-astra", "-c", 'model_reasoning_effort="ultra"', "-"])
+                                        "-m", "gpt-6.2-astra", "-c", 'model_reasoning_effort="ultra"', "-"])
         self.assertTrue(any(n.get("method") == "codex/event" for n in self.bridge.notifications))
 
     def test_failure_keeps_raw_error_text(self):
