@@ -390,7 +390,7 @@ so it runs read-only:
 
 ```json
 {
-  "model": "gpt-6-astra",
+  "model": "gpt-6.2-astra",
   "config": {"model_reasoning_effort": "xhigh"},
   "sandbox": "read-only",
   "cwd": "<repo root>"

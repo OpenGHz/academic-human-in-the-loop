@@ -32,7 +32,7 @@ not pass a selected MCP reviewer model into a native generation call.
 - **PILOT_TIMEOUT_HOURS = 3** — Hard timeout: kill pilots exceeding 3 hours. Collect partial results if available.
 - **MAX_PILOT_IDEAS = 3** — Pilot at most 3 ideas in parallel. Additional ideas are validated on paper only.
 - **MAX_TOTAL_GPU_HOURS = 8** — Total GPU budget for all pilots combined.
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via a secondary Codex agent for brainstorming and review. For `backend=codex`, use an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`).
+- **REVIEWER_MODEL = `gpt-6.2-astra`** — Model used via a secondary Codex agent for brainstorming and review. For `backend=codex`, use an OpenAI model (e.g., `gpt-6.2-astra`, `gpt-6.2-sol`).
 - **REVIEWER_BACKEND = `codex`** — Default: Codex xhigh reviewer through `spawn_agent` / `send_input`. Use `--reviewer: oracle-pro` only when explicitly requested; if Oracle is unavailable, warn and fall back to Codex xhigh.
 - **OUTPUT_DIR = `idea-stage/`** — All idea-stage outputs go here. Create the directory if it doesn't exist.
 
@@ -230,7 +230,7 @@ spawn_agent:
 
 Save the agent id for follow-up.
 
-Then spawn the **same bundle once more** with `model: gpt-6.1-sol` (same xhigh
+Then spawn the **same bundle once more** with `model: gpt-6.2-sol` (same xhigh
 reasoning, a fresh agent) and take the union — the two models fail differently
 as generators, and the union keeps either model's taste from capping the pool.
 This is another GPT model, not cross-family acceptance; if it equals the chosen
@@ -277,9 +277,9 @@ quality/novelty narrowing.
 
 For each surviving idea, run a deeper evaluation:
 
-1. **Novelty check**: Use the `/novelty-check` workflow (multi-source search + GPT-6-Astra cross-verification) for each idea
+1. **Novelty check**: Use the `/novelty-check` workflow (multi-source search + GPT-6.2-Astra cross-verification) for each idea
 
-2. **Critical review**: Use GPT-6-Astra via `send_input` (same agent):
+2. **Critical review**: Use GPT-6.2-Astra via `send_input` (same agent):
    ```text
    send_input:
      target: [saved reviewer id from the earlier idea review]
@@ -303,7 +303,7 @@ For each surviving idea, run a deeper evaluation:
        deserves a pilot slot and what result would convince you.
    ```
 
-3. **Combine rankings**: Merge your assessment with GPT-6-Astra's ranking. Select top 2-3 ideas for pilot experiments.
+3. **Combine rankings**: Merge your assessment with GPT-6.2-Astra's ranking. Select top 2-3 ideas for pilot experiments.
 
 ### Phase 5: Parallel Pilot Experiments (for top 2-3 ideas)
 

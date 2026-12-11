@@ -10,7 +10,7 @@ produce the final audit.
 Prefer an installed MCP bridge that can call DeepSeek directly, such as
 `mcp__llm_chat__chat`.
 
-The bridge is generic: `llm-chat` defaults to OpenAI `gpt-6.1-sol` unless the
+The bridge is generic: `llm-chat` defaults to OpenAI `gpt-6.2-sol` unless the
 environment overrides it. When `LLM_FALLBACK_MODEL` is unset, the 504-timeout
 fallback inherits the configured `LLM_MODEL` (which may be DeepSeek or another
 third-party model), so the fallback is not guaranteed to be a different model

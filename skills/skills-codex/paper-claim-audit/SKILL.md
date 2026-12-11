@@ -92,7 +92,7 @@ NARRATIVE_REPORT.md, PAPER_PLAN.md, findings.md
 Any .md file that is an executor-written summary
 ```
 
-### Step 2: Fresh Reviewer Audit (GPT-6-Astra — NEW thread, no reply)
+### Step 2: Fresh Reviewer Audit (GPT-6.2-Astra — NEW thread, no reply)
 
 **CRITICAL: Use a fresh reviewer agent every run.** Never reuse an old reviewer context for this audit.
 
@@ -100,7 +100,7 @@ Any .md file that is an executor-written summary
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: ultra
   message: |
     You are a paper-to-evidence auditor. You have ZERO prior context about
@@ -181,7 +181,7 @@ Parse the reviewer's response and write `PAPER_CLAIM_AUDIT.md`:
 # Paper Claim Audit Report
 
 **Date**: [today]
-**Auditor**: GPT-6-Astra ultra (fresh zero-context thread)
+**Auditor**: GPT-6.2-Astra ultra (fresh zero-context thread)
 **Paper**: [paper title from tex]
 
 ## Overall Verdict: [PASS | WARN | FAIL]
@@ -302,9 +302,9 @@ The artifact conforms to the schema in `shared-references/assurance-contract.md`
   },
   "trace_path":       ".aris/traces/paper-claim-audit/<date>_run<NN>/",
   "thread_id":        "<codex mcp thread id>",
-  "executor_model":   "codex-gpt-6-astra",
+  "executor_model":   "codex-gpt-6.2-astra",
   "executor_family":  "openai",
-  "reviewer_model":   "gpt-6-astra",
+  "reviewer_model":   "gpt-6.2-astra",
   "reviewer_family":  "openai",
   "review_independence": "<actual family comparison>",
   "acceptance_status": "<actual acceptance status>",

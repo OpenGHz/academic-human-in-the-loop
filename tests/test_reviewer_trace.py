@@ -41,14 +41,14 @@ def test_actual_reported_model_controls_trace_assurance(
     tmp_path: Path, mode: str, backend: str, actual: str, family: str,
 ) -> None:
     request, meta, run_meta = save_trace(
-        tmp_path, "--backend", backend, "--executor-model", "gpt-6-astra",
-        "--model", "gpt-6-astra", "--requested-reviewer-model", "gpt-6-astra",
+        tmp_path, "--backend", backend, "--executor-model", "gpt-6.2-astra",
+        "--model", "gpt-6.2-astra", "--requested-reviewer-model", "gpt-6.2-astra",
         "--reported-reviewer-model", actual, "--review-completed", "--review-positive", "--review-scope-complete",
         "--verdict", "ready", mode=mode,
     )
     for artifact in (request, meta):
         assert artifact["reviewer_model"] == actual
-        assert artifact["requested_reviewer_model"] == "gpt-6-astra"
+        assert artifact["requested_reviewer_model"] == "gpt-6.2-astra"
         assert artifact["reported_reviewer_model"] == actual
         assert artifact["reviewer_model_source"] == "backend-reported"
         assert artifact["review_independence"] == "cross-family"
@@ -94,7 +94,7 @@ def test_trace_never_accepts_missing_evidence_or_failed_result(
     tmp_path: Path, mode: str, arguments: list[str],
 ) -> None:
     request, meta, _ = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--model", "grok-4.7", "--requested-reviewer-model", "grok-4.7",
         "--review-positive", *arguments, mode=mode,
     )
@@ -108,7 +108,7 @@ def test_trace_never_accepts_missing_evidence_or_failed_result(
 @pytest.mark.parametrize("verdict", ["ready", "almost", "PASS", "WARN", "clean"])
 def test_trace_uses_the_skill_positive_gate_without_parsing_raw_verdict(tmp_path: Path, verdict: str) -> None:
     request, meta, _ = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--review-completed", "--review-positive",
         "--review-scope-complete", "--verdict", verdict,
     )
@@ -118,7 +118,7 @@ def test_trace_uses_the_skill_positive_gate_without_parsing_raw_verdict(tmp_path
 @pytest.mark.parametrize("status", ["ok", "fallback_used", "SUCCESS", "completed"])
 def test_trace_accepts_successful_status_spellings(tmp_path: Path, status: str) -> None:
     request, _, _ = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--review-completed", "--review-positive",
         "--review-scope-complete", "--verdict", "WARN", "--status", status,
     )
@@ -128,7 +128,7 @@ def test_trace_accepts_successful_status_spellings(tmp_path: Path, status: str) 
 
 def test_warn_without_completed_scope_does_not_accept(tmp_path: Path) -> None:
     request, _, _ = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--verdict", "WARN", "--review-positive",
     )
     assert request["verdict"] == "WARN"
@@ -139,7 +139,7 @@ def test_warn_without_completed_scope_does_not_accept(tmp_path: Path) -> None:
 @pytest.mark.parametrize("score", [5, 8])
 def test_ready_text_never_implies_a_positive_skill_gate(tmp_path: Path, mode: str, score: int) -> None:
     request, meta, _ = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--review-completed",
         "--review-scope-complete", "--verdict", "ready", mode=mode,
         response=f"Score: {score}/10\nVerdict: ready",
@@ -156,12 +156,12 @@ def test_ready_text_never_implies_a_positive_skill_gate(tmp_path: Path, mode: st
 def test_trace_and_score_gate_agree_when_caller_forwards_the_gate_result(tmp_path: Path, score: int) -> None:
     transition = review_gate.evaluate_transition(
         round_backend="grok", score=score, verdict="ready",
-        executor_model="gpt-6-astra", reviewer_model="grok-4.7-build",
+        executor_model="gpt-6.2-astra", reviewer_model="grok-4.7-build",
         review_completed=True, review_scope_complete=True, review_status="ok",
     )
     positive_flags = ["--review-positive"] if transition.decision == "stop" else []
     request, meta, _ = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--review-completed",
         "--review-scope-complete", "--verdict", "ready", *positive_flags,
         response=f"Score: {score}/10\nVerdict: ready",
@@ -193,7 +193,7 @@ def test_copilot_compatibility_trace_stays_drive_only(tmp_path: Path) -> None:
 
 def test_unknown_backend_remains_traceable_without_acceptance(tmp_path: Path) -> None:
     request, _, _ = save_trace(
-        tmp_path, "--backend", "mystery-backend", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "mystery-backend", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--review-completed", "--review-positive",
         "--review-scope-complete", "--verdict", "ready",
     )
@@ -203,7 +203,7 @@ def test_unknown_backend_remains_traceable_without_acceptance(tmp_path: Path) ->
 
 def test_call_assurance_does_not_reuse_initial_run_identity_or_acceptance(tmp_path: Path) -> None:
     _, _, initial = save_trace(
-        tmp_path, "--backend", "grok", "--executor-model", "gpt-6-astra",
+        tmp_path, "--backend", "grok", "--executor-model", "gpt-6.2-astra",
         "--reported-reviewer-model", "grok-4.7-build", "--review-completed", "--review-positive",
         "--review-scope-complete", "--verdict", "ready",
     )
@@ -220,7 +220,7 @@ def test_call_assurance_does_not_reuse_initial_run_identity_or_acceptance(tmp_pa
 
 
 @pytest.mark.parametrize("model", [
-    "gpt-6-astra", "claude-opus-5-5-high", "gemini-4-argon-high", "deepseek-flash",
+    "gpt-6.2-astra", "claude-opus-5-5-high", "gemini-4-argon-high", "deepseek-flash",
     "kimi-k2.5", "qwen3.6-plus", "glm-5.2", "MiniMax-M2.7", "mimo-v2.5-pro",
     "doubao-pro-4k", "grok-4.7-build", "llama-4", "mistral-large",
     "ollama/deepseek-r1", "claude-gpt-4", "mystery-model",

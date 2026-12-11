@@ -15,7 +15,7 @@ depends on the skill and execution environment:
 | Skill | Default backend | Opt-in override |
 |-------|----------------|-----------------|
 | `/auto-review-loop` | **`copilot-native`** when the marker protocol binds the current Copilot CLI root session; otherwise **`codex`** | `codex` / `antigravity` (`gemini`) / `grok` / `claude-code` (`claude`, `claude-review`), plus the legacy routes below; `copilot` retains the custom-agent drive mode |
-| All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), model **`gpt-6-astra`** | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
+| All other reviewer skills | **Codex MCP** (`mcp__codex__codex`), model **`gpt-6.2-astra`** | `antigravity` / `grok` / `claude-code`, plus `oracle-pro` / `agy` / `manual` |
 
 When neither invocation nor project selects a reviewer, `/auto-review-loop` first attempts the
 [native marker protocol](#copilot-cli-native-rubber-duck-default-for-auto-review-loop).
@@ -37,7 +37,7 @@ See the [native Copilot section](#copilot-cli-native-rubber-duck-default-for-aut
 
 ### Codex MCP Tiered Reasoning-Effort Policy
 
-When Codex MCP is the resolved backend (the Claude Code host default outside the bound Copilot case), model **`gpt-6-astra`** (GPT-6-Astra) is used with a **two-tier reasoning-effort policy** (since 2026-07-10; `ultra`/`max` need codex-cli ≥ 0.144.1):
+When Codex MCP is the resolved backend (the Claude Code host default outside the bound Copilot case), model **`gpt-6.2-astra`** (GPT-6.2-Astra) is used with a **two-tier reasoning-effort policy** (since 2026-07-10; `ultra`/`max` need codex-cli ≥ 0.144.1):
 
 | Tier | `model_reasoning_effort` | Which calls |
 |------|--------------------------|-------------|
@@ -52,10 +52,10 @@ When Codex MCP is the resolved backend (the Claude Code host default outside the
 
 ### Codex capability fallback (new reviewer sessions only)
 
-Resolve the reviewer pair on the **first new Codex session of each tier** in a run, then reuse that resolved pair for later sessions of the same tier. Try the declared pair first (`gpt-6-astra` + `ultra` for deep-audit; `gpt-6-astra` + `xhigh` for regular). Then:
+Resolve the reviewer pair on the **first new Codex session of each tier** in a run, then reuse that resolved pair for later sessions of the same tier. Try the declared pair first (`gpt-6.2-astra` + `ultra` for deep-audit; `gpt-6.2-astra` + `xhigh` for regular). Then:
 
-- Only if the call fails **before returning a usable thread** AND the error **explicitly identifies the requested effort as unsupported** (older codex-cli): retry `gpt-6-astra` + `xhigh`. (This step exists only for the deep tier's `ultra` — a regular-tier `xhigh` call skips it; `xhigh` predates 0.144.1.)
-- Only if the error **explicitly identifies `gpt-6-astra` as unknown or unavailable** to this account/plan: retry `gpt-6.1-sol` + `xhigh`, then `gpt-5.6-sol` + `xhigh`, then `gpt-5.5` + `xhigh` (skip redundant intermediate steps). When a complete host model list is available, skip every unlisted model in this fallback chain, including `gpt-6.1-sol`; when no complete host model list is available, fall through them only on the same explicit model-capability error.
+- Only if the call fails **before returning a usable thread** AND the error **explicitly identifies the requested effort as unsupported** (older codex-cli): retry `gpt-6.2-astra` + `xhigh`. (This step exists only for the deep tier's `ultra` — a regular-tier `xhigh` call skips it; `xhigh` predates 0.144.1.)
+- Only if the error **explicitly identifies `gpt-6.2-astra` as unknown or unavailable** to this account/plan: retry `gpt-6-astra` + `xhigh`, then `gpt-6.2-sol` + `xhigh`, then `gpt-6.1-sol` + `xhigh`, then `gpt-5.6-sol` + `xhigh`, then `gpt-5.5` + `xhigh` (skip redundant intermediate steps). When a complete host model list is available, skip every unlisted model in this fallback chain, including `gpt-6-astra`, `gpt-6.2-sol` and `gpt-6.1-sol`; when no complete host model list is available, fall through them only on the same explicit model-capability error.
 - **NEVER downgrade on** timeout, rate-limit/capacity, authentication, transport/protocol, server, sandbox/tool, context-length, malformed-request, or response-parse errors — a blind downgrade retry there risks double-running (and double-billing) a review that may have gone through.
 - **Never run a verdict-bearing review below `xhigh`.** `gpt-5.4` is available only as an explicit user override for legacy/repro runs — it is NOT part of the automatic chain.
 - Replies (`codex-reply`) inherit the successful session's model and effort — pass only the saved `threadId` plus the message.
@@ -198,7 +198,7 @@ below; the new MCP routes follow [reviewer-backends.md](reviewer-backends.md).
 Resolve invocation, project configuration and host default as described above.
 
 If the resolved backend is `codex`:
-    → Use mcp__codex__codex with model: gpt-6-astra at the tier's effort
+    → Use mcp__codex__codex with model: gpt-6.2-astra at the tier's effort
       (deep-audit: ultra / regular: xhigh — see the Default table above).
     → This is the DEFAULT. No change from current behavior.
 
@@ -841,7 +841,7 @@ copilot --agent "$REVIEWER_PROFILE" --model "$REVIEWER_MODEL" \
 | Capability | Codex MCP | Copilot `--agent` + profiles | Status |
 |-----------|-----------|--------------------------|--------|
 | Task spawning | `mcp__codex__codex` | `copilot --agent` subprocess (documented Copilot CLI form) | **Verified** — in Copilot CLI docs |
-| Model pinning | `gpt-6-astra` param | Profile model repeated as subprocess `--model` | **Verified** — prevents Auto-session inheritance |
+| Model pinning | `gpt-6.2-astra` param | Profile model repeated as subprocess `--model` | **Verified** — prevents Auto-session inheritance |
 | Cross-model family | Configurable (agy, manual, llm-chat) | Router picks opposite-family profile from declared executor model | **Route verified; executor identity unverified** |
 | Thread continuity | `codex-reply` (threadId) | New `copilot --agent` call + `review-stage/REVIEWER_MEMORY.md` artifact | **Verified** — memory-artifact pattern |
 | Reasoning effort control | `xhigh` / `ultra` tiers | Subprocess `--effort xhigh` | **Verified** — capability-gated before review |

@@ -396,7 +396,7 @@ class TestDefaultConfig(unittest.TestCase):
         )
 
     def test_default_model(self):
-        """The real server should default to gpt-6.1-sol when LLM_MODEL is unset."""
+        """The real server should default to gpt-6.2-sol when LLM_MODEL is unset."""
         import importlib.util
         from pathlib import Path
 
@@ -419,8 +419,8 @@ class TestDefaultConfig(unittest.TestCase):
             self.assertIsNotNone(spec.loader)
             spec.loader.exec_module(module)
 
-        self.assertEqual(module.DEFAULT_MODEL, "gpt-6.1-sol")
-        self.assertEqual(module.FALLBACK_MODEL, "gpt-6.1-sol")
+        self.assertEqual(module.DEFAULT_MODEL, "gpt-6.2-sol")
+        self.assertEqual(module.FALLBACK_MODEL, "gpt-6.2-sol")
 
     def test_default_server_name(self):
         """Default server name should be llm-chat."""

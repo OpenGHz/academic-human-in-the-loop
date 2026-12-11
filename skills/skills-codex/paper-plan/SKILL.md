@@ -21,7 +21,7 @@ Generate a structured, section-by-section paper outline from: **$ARGUMENTS**
 
 ## Constants
 
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via a secondary Codex agent for outline review. For `backend=codex`, use an OpenAI model.
+- **REVIEWER_MODEL = `gpt-6.2-astra`** — Model used via a secondary Codex agent for outline review. For `backend=codex`, use an OpenAI model.
 - **TARGET_VENUE = (unset)** — No default; resolved in Step 0. Priority: **`— venue:` argument (e.g., `/paper-plan "topic" — venue: NeurIPS`) > NARRATIVE/topic doc > ask the user**. A venue from the argument or the narrative is used without prompting for confirmation. **When neither names a venue, ask; never pick one yourself, even if you say which one you picked. This holds even when the user has told you to keep going without stopping to ask (a standing instruction, a saved preference, `AUTO_PROCEED=true`, or "start writing"): a missing venue is missing input, not an approval you may skip.** Supported: `ICLR`, `NeurIPS`, `ICML`, `CVPR`, `ACL`, `AAAI`, `ACM`, `CORL` (Conference on Robot Learning, PMLR), `RSS` (Robotics: Science and Systems), `IEEE_JOURNAL` (IEEE Transactions / Letters), `IEEE_CONF` (IEEE conferences). `RA-L` / `RAL` resolves to `IEEE_CONF`, because the RA-L review submission uses the RAS conference format (`MAX_PAGES = 8` including references by default, tightened to 6 or 7 only on explicit user request; double-anonymous). Also apply the RA-L section of `../shared-references/venue-checklists.md`. **RSS** (Robotics: Science and Systems) has two submission stages: `RSS_STAGE = 1` (the 5+1-page Extended Abstract) unless the user says Stage 2 or supplies the Metareview or Extension Charter. Write the stage on the plan's `**Venue**` line, e.g. `RSS (Stage 1)`. RSS uses `IEEEtran` but is not `IEEE_CONF`; apply the RSS section of `../shared-references/venue-checklists.md`.
 - **MAX_PAGES** — Page limit. For ML conferences: main body to Conclusion end (excluding references, appendix). ICLR=9, NeurIPS=9, ICML=8, AAAI=7 technical-content pages plus references unless the current AAAI CFP says otherwise, CORL=8 (initial) / 9 (camera-ready; CoRL gives +1 page for review feedback). **CoRL: mandatory `\section{Limitations}` is counted toward the page budget.** **RSS: Stage 1 = 5 content pages + 1 page of references (6 in total; an appendix in the PDF counts toward the 5); Stage 2 = 8 pages excluding references.** **For IEEE venues: references ARE included in page count.** IEEE journal Transactions ≈ 12-14 pages total, Letters ≈ 4-5 pages total (**RA-L: 8 pages including references by default; 6 or 7 only if the user explicitly asks**); IEEE conference ≈ 5-8 pages total (including references).
 
@@ -225,13 +225,13 @@ For each section, list required citations:
 
 ### Step 6: Cross-Review with REVIEWER_MODEL
 
-Send the complete outline to GPT-6-Astra xhigh for feedback:
+Send the complete outline to GPT-6.2-Astra xhigh for feedback:
 
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: xhigh
   message: |
     Review this paper outline for a [VENUE] submission.

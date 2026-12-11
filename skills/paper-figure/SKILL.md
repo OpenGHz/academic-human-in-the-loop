@@ -41,7 +41,7 @@ Generate all figures and tables for a paper based on: **$ARGUMENTS**
 - **COLOR_PALETTE = `tab10`** — Default matplotlib color cycle. Options: `tab10`, `Set2`, `colorblind` (deuteranopia-safe)
 - **FONT_SIZE = 10** — Base font size (matches typical conference body text)
 - **FIG_DIR = `figures/`** — Output directory for generated figures
-- **REVIEWER_MODEL = `gpt-6-astra`** — Model used via Codex MCP for figure quality review.
+- **REVIEWER_MODEL = `gpt-6.2-astra`** — Model used via Codex MCP for figure quality review.
 - **PREVIEW = `true`** — After the snippets are written, build `figures/preview.pdf`: a figures-and-tables-only document in the venue's real page layout, so the user (and the reviewer in Step 7) sees every figure and table at printed size with its caption. Override with `— no-preview`.
 
 ## Inputs
@@ -248,13 +248,13 @@ Render every figure and table, with its caption, in the venue's real page layout
 
 ### Step 7: Figure Quality Review with REVIEWER_MODEL
 
-Send figure descriptions and captions to GPT-6-Astra for review. When the preview exists and the selected backend can read images (for `codex exec`, attach the page renders with `-i`), give the reviewer the rendered preview pages as well, so it judges what will actually print:
+Send figure descriptions and captions to GPT-6.2-Astra for review. When the preview exists and the selected backend can read images (for `codex exec`, attach the page renders with `-i`), give the reviewer the rendered preview pages as well, so it judges what will actually print:
 
 > Resolve this reviewer slot first; the following is the `backend=codex` example.
 
 ```
 mcp__codex__codex:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   config: {"model_reasoning_effort": "xhigh"}
   prompt: |
     Review these figure/table plans for a [VENUE] submission.

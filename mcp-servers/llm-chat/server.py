@@ -4,7 +4,7 @@
 Environment Variables:
     LLM_API_KEY         - API key (required)
     LLM_BASE_URL        - API base URL (default: https://api.openai.com/v1)
-    LLM_MODEL           - Model name (default: gpt-6.1-sol)
+    LLM_MODEL           - Model name (default: gpt-6.2-sol)
     LLM_FALLBACK_MODEL  - Fallback model on 504 timeout (default: LLM_MODEL)
     LLM_MAX_TOKENS_FIELD
                         - Token-budget field: max_tokens or max_completion_tokens
@@ -14,7 +14,7 @@ Environment Variables:
                         - Expose review/review_reply tools when true (default: false)
 
 Supported Providers (examples):
-    OpenAI:      LLM_BASE_URL=https://api.openai.com/v1 LLM_MODEL=gpt-6.1-sol
+    OpenAI:      LLM_BASE_URL=https://api.openai.com/v1 LLM_MODEL=gpt-6.2-sol
     DeepSeek:    LLM_BASE_URL=https://api.deepseek.com/v1 LLM_MODEL=deepseek-chat
     Kimi:        LLM_BASE_URL=https://api.moonshot.cn/v1 LLM_MODEL=moonshot-v1-32k
     MiniMax:     LLM_BASE_URL=https://api.minimax.io/v1 LLM_MODEL=MiniMax-M3
@@ -55,7 +55,7 @@ def _init_stdio():
 # Configuration from environment
 API_KEY = os.environ.get("LLM_API_KEY", "")
 BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1")
-DEFAULT_MODEL = os.environ.get("LLM_MODEL", "gpt-6.1-sol")
+DEFAULT_MODEL = os.environ.get("LLM_MODEL", "gpt-6.2-sol")
 FALLBACK_MODEL = os.environ.get("LLM_FALLBACK_MODEL", DEFAULT_MODEL)
 MAX_TOKENS_FIELD = os.environ.get("LLM_MAX_TOKENS_FIELD", "").strip()
 SERVER_NAME = os.environ.get("LLM_SERVER_NAME", "llm-chat")

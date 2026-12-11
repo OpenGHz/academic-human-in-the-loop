@@ -295,7 +295,7 @@ repo)`, give the file list instead of a diff command.
 
 ```text
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: xhigh
   message: |
     You are auditing an implementation for UNDECLARED assumptions. Read these

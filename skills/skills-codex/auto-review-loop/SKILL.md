@@ -22,7 +22,7 @@ Autonomously iterate: review → implement fixes → re-review, until the extern
 - POSITIVE_THRESHOLD: score >= 6/10 AND verdict ∈ {"ready", "almost"} — both must hold, matching the operative STOP CONDITION below. Verdict vocabulary is {"ready", "almost", "not ready"}. (Earlier wording used "or" + a stale verdict set; the AND form is authoritative.)
 - REVIEW_DOC: `review-stage/AUTO_REVIEW.md` (cumulative log) *(fall back to `./AUTO_REVIEW.md` for legacy projects)*
 - **OUTPUT_DIR = `review-stage/`** — All review-stage outputs go here. Create the directory if it doesn't exist.
-- REVIEWER_MODEL = `gpt-6-astra` — Model used via a secondary Codex agent. Must be an OpenAI model (e.g., `gpt-6-astra`, `gpt-6.1-sol`)
+- REVIEWER_MODEL = `gpt-6.2-astra` — Model used via a secondary Codex agent. Must be an OpenAI model (e.g., `gpt-6.2-astra`, `gpt-6.2-sol`)
 - **REVIEWER_BACKEND = `codex`** — Default: a fresh Codex reviewer at xhigh. Resolve `— reviewer:`, project `.aris/reviewer.json`, then this default using `reviewer_route.py` (`--host codex --tier regular`), per [reviewer-backends.md](../shared-references/reviewer-backends.md). Gemini/Antigravity, Grok, and Claude Code use that contract at every review slot below. Legacy `oracle-pro` rules remain in `reviewer-routing.md`.
 - **HUMAN_CHECKPOINT = false** — When `true`, pause after each round's review (Phase B) and present the score + weaknesses to the user. Wait for user input before proceeding to Phase C. The user can: approve the suggested fixes, provide custom modification instructions, skip specific fixes, or stop the loop early. When `false` (default), the loop runs fully autonomously.
 - **COMPACT = false** — When `true`, (1) read `EXPERIMENT_LOG.md` and `findings.md` instead of parsing full logs on session recovery, (2) append key findings to `findings.md` after each round.
@@ -69,7 +69,7 @@ Long-running loops may hit the context window limit, triggering automatic compac
   "run_id": "run_20260713_a1b2c3d4",
   "round": 2,
   "agent_id": "019cd392-...",
-  "reviewer_route": {"backend": "codex", "host": "codex", "model": "gpt-6-astra", "effort": "xhigh", "transport": "native"},
+  "reviewer_route": {"backend": "codex", "host": "codex", "model": "gpt-6.2-astra", "effort": "xhigh", "transport": "native"},
   "reviewer_session_id": "019cd392-...",
   "reviewer_cwd": "/absolute/project/path",
   "review_independence": "same-family",
@@ -150,7 +150,7 @@ Send comprehensive context to the external reviewer:
 
 ```
 spawn_agent:
-  model: gpt-6-astra
+  model: gpt-6.2-astra
   reasoning_effort: xhigh
   message: |
     [Round N/MAX_ROUNDS of autonomous review loop]
@@ -461,7 +461,7 @@ When loop ends (positive assessment or max rounds):
 
 - **Large file handling**: If the Write tool fails due to file size, immediately retry using Bash (`cat << 'EOF' > file`) to write in chunks. Do NOT ask the user for permission — just do it silently.
 
-- For the default Codex route, pin `model: gpt-6-astra` + `reasoning_effort: xhigh` on the first spawn. `xhigh` is this loop's **regular tier** per [`reviewer-routing.md`](../shared-references/reviewer-routing.md); follow-ups inherit the pair. Other selected routes use their resolved pair and continuation contract. Follow the Codex capability-fallback chain only for explicit capability errors on that route.
+- For the default Codex route, pin `model: gpt-6.2-astra` + `reasoning_effort: xhigh` on the first spawn. `xhigh` is this loop's **regular tier** per [`reviewer-routing.md`](../shared-references/reviewer-routing.md); follow-ups inherit the pair. Other selected routes use their resolved pair and continuation contract. Follow the Codex capability-fallback chain only for explicit capability errors on that route.
 - Save route and session id from the first call; use that route for subsequent rounds.
 - Be honest — include negative results and failed experiments
 - Do NOT hide weaknesses to game a positive score

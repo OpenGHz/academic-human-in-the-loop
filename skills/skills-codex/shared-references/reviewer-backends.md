@@ -19,7 +19,7 @@ Supported routes:
 
 | Backend | Transport and default pair |
 |---|---|
-| `codex` | Codex host: fresh native reviewer agent; Claude Code host: Codex MCP. `gpt-6-astra`, deep tier `ultra`, regular tier `xhigh`. |
+| `codex` | Codex host: fresh native reviewer agent; Claude Code host: Codex MCP. `gpt-6.2-astra`, deep tier `ultra`, regular tier `xhigh`. |
 | `antigravity` / `gemini` | Antigravity MCP; `gemini-4-argon-high` / `high`. To use its Claude option, explicitly select e.g. `claude-opus-5-5-high` / `high`. |
 | `grok` | Grok MCP; `grok-4.7` / `xhigh`. |
 | `claude-code` / `claude` / `claude-review` | Local Claude Code through `claude-review` MCP. No model override by default; it uses the CLI's configured provider, which can be DeepSeek. |
