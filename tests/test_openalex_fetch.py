@@ -25,14 +25,17 @@ def load_module():
 
 
 class FakeResponse:
-    def __init__(self, openalex_fetch, payload=None, status_code=200):
+    def __init__(self, openalex_fetch, payload=None, status_code=200, headers=None):
         self._openalex_fetch = openalex_fetch
         self._payload = payload
         self.status_code = status_code
+        self.headers = headers or {}
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            response = SimpleNamespace(status_code=self.status_code)
+            response = SimpleNamespace(
+                status_code=self.status_code, headers=self.headers
+            )
             raise self._openalex_fetch.requests.exceptions.HTTPError(
                 f"HTTP {self.status_code}", response=response
             )
@@ -136,6 +139,53 @@ def test_search_works_surfaces_rate_limit_error(monkeypatch, capsys):
         client.search_works("rate limited")
 
     assert "Rate limit exceeded" in capsys.readouterr().err
+
+
+def test_search_works_reports_daily_budget_as_a_coverage_gap(monkeypatch, capsys):
+    openalex_fetch = load_module()
+    client = openalex_fetch.OpenAlexClient()
+
+    def fake_get(url, params, timeout):
+        # The body OpenAlex actually returns when the per-day quota is gone.
+        return FakeResponse(
+            openalex_fetch,
+            {"error": "Rate limit exceeded", "reason": "daily_budget"},
+            status_code=429,
+            headers={"Retry-After": "3600"},
+        )
+
+    monkeypatch.setattr(client.session, "get", fake_get)
+
+    with pytest.raises(openalex_fetch.requests.exceptions.HTTPError):
+        client.search_works("daily budget")
+
+    err = capsys.readouterr().err
+    assert "daily budget" in err
+    assert "3600" in err
+    assert "coverage gap" in err
+
+
+def test_search_works_distinguishes_per_second_from_daily_limit(monkeypatch, capsys):
+    openalex_fetch = load_module()
+    client = openalex_fetch.OpenAlexClient()
+
+    def fake_get(url, params, timeout):
+        return FakeResponse(
+            openalex_fetch,
+            {"error": "Rate limit exceeded"},
+            status_code=429,
+            headers={"Retry-After": "2"},
+        )
+
+    monkeypatch.setattr(client.session, "get", fake_get)
+
+    with pytest.raises(openalex_fetch.requests.exceptions.HTTPError):
+        client.search_works("bursty")
+
+    err = capsys.readouterr().err
+    assert "per-second" in err
+    assert "Retry after 2 s" in err
+    assert "daily budget" not in err
 
 
 @pytest.mark.parametrize(

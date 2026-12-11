@@ -200,6 +200,11 @@ for each facet**, then search every facet — not only the one the topic is phra
 - **Application / embodiment** (e.g. "vision-language-action", "manipulation policy")
 - **Aliases & neighboring tasks** (synonyms, adjacent problems, older names)
 - **Benchmark / dataset / setting names**
+- **Adjacent-community facet** — the same question measured under another field's
+  vocabulary (a robotics sim-to-real result inside a graphics/rendering venue; a paired
+  comparison buried in a dataset paper's evaluation table). If the topic spans fields,
+  query each field separately — the closest prior work is often a table cell in a
+  benchmark paper, not the title of a method paper.
 - **Key author / lab lines** (from Step 0d seeds)
 
 Keep an explicit checklist of facets searched; a facet with **0 queries is a logged
@@ -226,6 +231,13 @@ python3 "$S2_FETCHER" paper "ARXIV:<seed_id>" \
 > system name — successors are named `Name-X`/`Name2`/`Name++`). A silently-skipped snowball
 > is the most common root cause of a later user-reported miss.
 
+> **Fetch the whole edge list before ranking.** Read `citationCount` / `referenceCount`
+> first, then paginate to completion. A title or relevance filter applied *while*
+> paginating is how the directly relevant citer gets dropped. Record each seed's status
+> (`COMPLETE` / `TRUNCATED` / `SOURCE-GAP` / `NONE-YET`) and the fetched/expected counts:
+> an empty citer list is not proof of zero citers
+> ([`shared-references/literature-search-operations.md`](../shared-references/literature-search-operations.md) §4).
+
 De-duplicate against everything found so far and re-rank by relevance.
 
 **3. Recency sweep (for fast-moving areas).** Relevance-sorted search buries brand-new
@@ -246,6 +258,17 @@ the current date from context.
 **4. Saturate, then stop.** Iterate facets + snowball until a full round yields **no new
 relevant papers** (loop-until-dry). De-duplicate against Zotero / Obsidian / local. State
 any residual coverage gaps in the final output rather than implying full coverage.
+A round in which a requested source **errored** is a coverage gap, not a dry round:
+re-run the failed source or record the gap; never count its silence as "nothing new".
+
+> **Operational contract (mandatory).** How to execute this protocol without mistaking a
+> failure for an empty result — loud failures and non-zero exits, per-source pacing and
+> `Retry-After`, arXiv title/version matching, S2/OpenAlex 429 semantics, HTML-vs-PDF table
+> extraction, snowball completeness statuses, `[abstract]` vs `[fulltext §/Table]` evidence
+> tags, and the closing coverage receipt — is in
+> [`shared-references/literature-search-operations.md`](../shared-references/literature-search-operations.md).
+> A helper that exits 0 with an empty list has *searched and found nothing*; a helper that
+> failed has *not searched* — the two must never be reported the same way.
 
 **Follow-up — when the user reports a missed paper (mandatory when triggered).** Triggers:
 "请补上 X" / "还要加上 Y" / "为什么没查到 Z" / "you missed X" / "add these papers" /
@@ -804,6 +827,11 @@ Retention rule above), extract:
 - **Results**: Key numbers/claims
 - **Relevance**: How does it relate to our work?
 - **Source**: Where we found it (Zotero/Obsidian/local/web) — helps user know what they already have vs what's new
+- **Evidence level**: `[abstract]` or `[fulltext §N / Table N / Fig N]`. Read the full
+  text for the 2–3 strongest candidates before writing the table — abstracts routinely
+  omit the paired numbers, and the only relevant comparison is often a table cell. A
+  table number carries its row label and column header; a number without them is not
+  evidence. Tag a doubtful extraction `[unverified extraction]` rather than guessing.
 - **Verification status** (one of):
   - `✅ verified (via arxiv|crossref|s2)`
   - `⚠️ UNVERIFIED (verification unavailable: helper unresolved or invocation failed)`
@@ -856,6 +884,12 @@ it is reusable by the user and by downstream skills (`/paper-write`, `/novelty-c
 - Keep the file self-describing: a short header with the topic, generation date, sources
   searched, and the verification summary (e.g. "29/34 arXiv-verified, hallucination rate 0.0;
   N pending").
+- Include the **coverage receipt** from
+  [`shared-references/literature-search-operations.md`](../shared-references/literature-search-operations.md) §6:
+  per-source queries/hits/status, the facet checklist, and snowball completeness. A source
+  that failed stays visible as a gap in this file — never let a failed request collapse into
+  an empty results section, because a later reader cannot tell "nothing exists" from
+  "the query died".
 - After writing, point the user at the path (and at the brief's path, if Step 0d wrote one);
   do not silently create it.
 

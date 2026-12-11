@@ -57,6 +57,43 @@ class OpenAlexClient:
             text = text.replace(form, "***")
         return text
 
+    def _report_rate_limit(self, exc) -> None:
+        """Explain a 429: retry now vs. wait for the daily quota reset.
+
+        OpenAlex returns ``{"error": "Rate limit exceeded", "reason":
+        "daily_budget"}`` when the per-day quota is gone. Retrying with the same
+        key cannot succeed until the reset, so the caller must record a coverage
+        gap rather than treating the empty result as "no matching work".
+        """
+        response = getattr(exc, "response", None)
+        retry_after = None
+        body = None
+        if response is not None:
+            headers = getattr(response, "headers", None) or {}
+            retry_after = headers.get("Retry-After")
+            try:
+                body = response.json()
+            except Exception:
+                body = None
+        reason = body.get("reason") if isinstance(body, dict) else None
+
+        if reason == "daily_budget":
+            wait = f" Retry-After: {retry_after} s." if retry_after else ""
+            print(
+                "OpenAlex Rate limit exceeded: daily budget exhausted for this "
+                "API key/IP; retrying will not succeed until the quota resets." +
+                wait + " Set OPENALEX_API_KEY or wait, and report this source as "
+                "a coverage gap (not as an empty result).",
+                file=sys.stderr,
+            )
+        else:
+            wait = f" Retry after {retry_after} s." if retry_after else ""
+            print(
+                "OpenAlex Rate limit exceeded: per-second limit." + wait +
+                " Back off and retry; do not report an empty result list.",
+                file=sys.stderr,
+            )
+
     def search_works(
         self,
         query: str,
@@ -122,7 +159,7 @@ class OpenAlexClient:
 
         except requests.exceptions.HTTPError as e:
             if e.response.status_code == 429:
-                print("Rate limit exceeded. Consider using an API key or reducing request frequency.", file=sys.stderr)
+                self._report_rate_limit(e)
             raise
         except Exception as e:
             print(f"Error fetching from OpenAlex: {self.redact(str(e))}", file=sys.stderr)

@@ -263,6 +263,7 @@ Read these before invoking review-related or audit-class skills:
 | [`skill-governance.md`](skills/shared-references/skill-governance.md) | Who may change the skill corpus (`/meta-apply`) |
 | [`compute-env-contract.md`](skills/shared-references/compute-env-contract.md) | Declaring GPU / remote environments for experiment skills |
 | [`citation-discipline.md`](skills/shared-references/citation-discipline.md) | Citation rules |
+| [`literature-search-operations.md`](skills/shared-references/literature-search-operations.md) | Running search helpers (arXiv / S2 / OpenAlex / full text): loud failure, pacing and `Retry-After`, snowball completeness, evidence tags, coverage receipt |
 | [`effort-contract.md`](skills/shared-references/effort-contract.md) | Effort level specifications |
 | [`writing-principles.md`](skills/shared-references/writing-principles.md) | Writing standards |
 | [`venue-checklists.md`](skills/shared-references/venue-checklists.md) | Venue formatting |

@@ -198,6 +198,22 @@ An idea doc that is already structured and tracked in the project is cited as is
 - Check arXiv, Semantic Scholar, Google Scholar
 - Focus on papers from last 2 years unless studying foundational work
 - **De-duplicate**: Skip papers already found in Zotero, Obsidian, or local library
+- **Facet matrix** (mandatory when the topic spans more than one field): write ≥2
+  phrasings each for method/mechanism, task domain, application/embodiment, aliases and
+  neighboring tasks, benchmark/dataset names, adjacent-community vocabulary, and key
+  author lines. A facet with 0 queries is a logged gap, not "done". The closest prior
+  work is often a table cell in a benchmark paper, not a method-paper title.
+- **Citation snowball** from the 2–5 strongest seeds: pull backward references and
+  forward citers. Fetch the whole edge list before ranking, and record
+  `COMPLETE / TRUNCATED / SOURCE-GAP / NONE-YET` with fetched/expected counts. An empty
+  citer list is not proof of zero citers — fall back to an author-line or name-stem query.
+- **Recency sweep**: relevance sort buries new papers, and `--sort submittedDate` is
+  unreliable — prefer a year-filtered relevance query.
+- **Failures are loud**: a source error is a coverage gap, not a zero-hit result. Never
+  count a round with a failed source as saturated. Execution rules — per-source pacing,
+  `Retry-After`, arXiv title/version matching, S2/OpenAlex 429 semantics, HTML-vs-PDF
+  table extraction, `[abstract]` vs `[fulltext]` evidence tags, coverage receipt — are in
+  [`shared-references/literature-search-operations.md`](../shared-references/literature-search-operations.md).
 
 **arXiv API search** (always runs, no download by default):
 
@@ -442,6 +458,11 @@ For each relevant paper (from all sources), extract:
 - **Results**: Key numbers/claims
 - **Relevance**: How does it relate to our work?
 - **Source**: Where we found it (Zotero/Obsidian/local/web) — helps user know what they already have vs what's new
+- **Evidence level**: `[abstract]` or `[fulltext §N / Table N / Fig N]`. Read the full
+  text for the 2–3 strongest candidates before writing the table — abstracts routinely
+  omit the paired numbers. A table number carries its row label and column header; a
+  number without them is not evidence, and a doubtful extraction is tagged
+  `[unverified extraction]`, not silently used.
 
 ### Step 3: Synthesize
 - Group papers by approach/theme
@@ -465,6 +486,11 @@ If Zotero BibTeX was exported, include a `references.bib` snippet for direct use
 - Save paper PDFs to `literature/` or `papers/`
 - Update related work notes in project memory
 - If Obsidian is available, optionally create a literature review note in the vault
+- Persist the **coverage receipt** with the review — per-source queries/hits/status, the
+  facet checklist, and snowball completeness
+  ([`shared-references/literature-search-operations.md`](../shared-references/literature-search-operations.md) §6).
+  A failed source stays visible as a gap rather than collapsing into an empty results
+  section; a later reader cannot otherwise tell "nothing exists" from "the query died".
 
 If `— composed: <canonical-report-path>` is present, return/fold the table,
 landscape, and gaps into that report instead of writing a standalone literature
