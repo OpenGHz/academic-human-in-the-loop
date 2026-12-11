@@ -45,6 +45,7 @@ python3 tools/semantic_scholar_fetch.py paper "ARXIV:2006.10685"
 from __future__ import annotations
 
 import argparse
+import email.utils
 import http.client
 import json
 import os
@@ -53,6 +54,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from typing import Any
 
 _API_BASE = "https://api.semanticscholar.org/graph/v1"
@@ -84,6 +86,40 @@ def _headers() -> dict[str, str]:
     return headers
 
 
+_MAX_RETRY_AFTER_SECONDS = 90.0
+
+
+def _retry_delay(exc: Exception | None, attempt: int, *, base: float = 1.5) -> float:
+    """Seconds to wait before retry number `attempt` (0-based).
+
+    Honor the server's ``Retry-After`` (delta-seconds or HTTP-date) when present;
+    otherwise back off linearly. Semantic Scholar commonly sends ``Retry-After``
+    in the tens of seconds on 429, so the fixed 1.5 s backoff guarantees another
+    429. The cap keeps a clock-skewed header from stalling the caller for an
+    unbounded time.
+    """
+    headers = getattr(exc, "headers", None)
+    if headers is not None:
+        retry_after = headers.get("Retry-After")
+        if retry_after:
+            delay: float | None = None
+            try:
+                delay = float(retry_after)
+            except (TypeError, ValueError):
+                try:
+                    parsed = email.utils.parsedate_to_datetime(str(retry_after))
+                except (TypeError, ValueError):
+                    parsed = None
+                if parsed is not None:
+                    now = datetime.now(timezone.utc)
+                    if parsed.tzinfo is None:
+                        parsed = parsed.replace(tzinfo=timezone.utc)
+                    delay = (parsed - now).total_seconds()
+            if delay is not None:
+                return min(max(delay, 0.0), _MAX_RETRY_AFTER_SECONDS)
+    return base * (attempt + 1)
+
+
 def _request_json(url: str, *, retries: int = 2, timeout: int = _DEFAULT_TIMEOUT) -> dict[str, Any]:
     req = urllib.request.Request(url, headers=_headers())
     last_err: Exception | None = None
@@ -101,18 +137,23 @@ def _request_json(url: str, *, retries: int = 2, timeout: int = _DEFAULT_TIMEOUT
                 pass
 
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(exc, attempt))
                 last_err = exc
                 continue
 
             message = f"HTTP {exc.code}"
             if body:
                 message += f": {body}"
+            if exc.code == 429:
+                message += (
+                    f" (rate-limited after {retries + 1} attempts; retry later"
+                    " or set SEMANTIC_SCHOLAR_API_KEY)"
+                )
             raise RuntimeError(message) from exc
         except (OSError, http.client.HTTPException) as exc:
             # URLError, and also read timeouts and dropped connections, which urllib does not wrap.
             if attempt < retries:
-                time.sleep(1.5 * (attempt + 1))
+                time.sleep(_retry_delay(exc, attempt))
                 last_err = exc
                 continue
             raise RuntimeError(f"Network error: {exc}") from exc
