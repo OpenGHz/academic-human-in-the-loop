@@ -1,6 +1,7 @@
-# Semantic Scholar API Key — Application Form Text
+# Semantic Scholar API Key — Application Form and Setup
 
-Paste-ready answers for the Semantic Scholar API key request form:
+Paste-ready answers for the Semantic Scholar API key request form, and how to
+configure the key once it arrives (§5):
 
 <https://www.semanticscholar.org/product/api#api-key-form>
 
@@ -52,11 +53,36 @@ leaves room for retries.
 | I understand that keys that are seen to be inactive for approximately 60 or more days may be removed | Acknowledgement; a key used only occasionally can be removed after ~60 days of inactivity. |
 | I have read and agree to the Semantic Scholar API License Agreement | Read the agreement before ticking; this one is not a formality. |
 
+## 5. After you get the key
+
+`tools/semantic_scholar_fetch.py` and `tools/verify_papers.py` read the key
+from the `SEMANTIC_SCHOLAR_API_KEY` environment variable and send it as the
+`x-api-key` header. They never cache or print it, and fall back to anonymous
+requests when it is unset.
+
+1. Add one line at the end of your shell startup file (`~/.zshrc` for zsh,
+   `~/.bashrc` for bash):
+
+   ```bash
+   export SEMANTIC_SCHOLAR_API_KEY="your-key"
+   ```
+
+2. Load it: run `source ~/.zshrc` (or `source ~/.bashrc`) in the current
+   terminal. Restart the agent session (Claude Code / Codex, and the editor
+   hosting it) so its shell picks up the variable.
+
+3. Check that it is set, without printing the key:
+
+   ```bash
+   [ -n "$SEMANTIC_SCHOLAR_API_KEY" ] && echo set || echo unset
+   ```
+
+Do not paste the key into an agent conversation, and do not commit the shell
+startup file. An OpenAlex key works the same way with `OPENALEX_API_KEY`.
+
 ## Notes
 
 - The form is for a **key**, not for the terms of the data; the license check
   box is a separate commitment.
 - If the workflow later changes (more users, higher volume), update the
   description rather than leaving a stale estimate.
-- Set the key as `SEMANTIC_SCHOLAR_API_KEY`; the helper sends it as `x-api-key`
-  and never caches or prints it.
