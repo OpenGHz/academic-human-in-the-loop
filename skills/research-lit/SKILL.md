@@ -242,18 +242,19 @@ De-duplicate against everything found so far and re-rank by relevance.
 
 **3. Recency sweep (for fast-moving areas).** Relevance-sorted search buries brand-new
 papers, and recent systems often have un-guessable names. Run a dedicated **recency pass**
-on the core terms: `arxiv_fetch.py search "<terms>" --sort submittedDate` (newest first),
-plus OpenAlex `search --year <thisyear-1>-` / S2 year filter. Convert relative dates using
-the current date from context.
+on the core terms, keeping the relevance sort and adding a server-side date filter:
+`arxiv_fetch.py search "<terms>" --since <thisyear-1>`, OpenAlex
+`search --year <thisyear-1>-`, S2 `search --year <thisyear-1>-`. Convert relative dates
+using the current date from context.
 
-> ⚠️ **Known defect — do not trust `--sort submittedDate` alone.** The arXiv
+> ⚠️ **Recency comes from the date filter, not from `--sort submittedDate`.** The arXiv
 > `submittedDate` sort frequently **ignores the query relevance** and returns the
 > globally-newest arXiv submissions (random topics), so a brand-new *on-topic* paper is
-> NOT surfaced. Always pair it with a **relevance search filtered to the target year**
-> (e.g. add the year to the query terms, or post-filter relevance-sorted results to
-> `>= thisyear-1`). A ~1-month-old paper is exactly the case relevance-sort buries and
-> the broken date-sort misses — cover it with the year-filtered relevance query, not the
-> date sort.
+> NOT surfaced. `--since` applies a `submittedDate` range on the arXiv server, so the
+> relevance ranking runs over recent papers only. Two weaker substitutes miss the target
+> case: a year typed into the query terms matches the text, not the submission date, and
+> post-filtering relevance results by year sees only the N results already fetched. A
+> ~1-month-old paper is exactly the case an unfiltered relevance search ranks below N.
 
 **4. Saturate, then stop.** Iterate facets + snowball until a full round yields **no new
 relevant papers** (loop-until-dry). De-duplicate against Zotero / Obsidian / local. State
@@ -315,8 +316,8 @@ fix** — handle it in three mandatory moves, in this order:
      (Step 1.1).
    - **Enable the missing source** if it was a source gap (e.g. re-run with
      `— sources: all, semantic-scholar, openalex`), or **re-run the recency sweep**
-     (Step 1.3) for a recency gap — using the **year-filtered relevance query**, not the
-     unreliable `--sort submittedDate` pass (see the Step 1.3 defect warning).
+     (Step 1.3) for a recency gap — using the **date-filtered relevance query**
+     (`--since` / `--year`), not the unreliable `--sort submittedDate` pass (see Step 1.3).
    - **Loop-until-dry again** (Step 1.4) over the new seeds / facets; de-duplicate against
      everything already shown so the user sees only net-new papers.
    - Record the closed gap on the facet checklist so the same class of miss does not
