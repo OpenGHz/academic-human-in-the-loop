@@ -69,7 +69,9 @@ that failure into a recorded outcome.
   STEREO neutrino papers). Constrain with `cat:` plus explicit `AND` terms;
   a global keyword hit list is not a search result.
 - `--sort submittedDate` is unreliable for recency (see `/research-lit` Step
-  1.3); prefer a year-filtered relevance query.
+  1.3). Keep the relevance sort and add `--since <year>`, which the arXiv
+  server applies as a `submittedDate` range; a year typed into the query
+  matches text, not the submission date.
 - The `id_list` endpoint returns the found entries in requested order and
   silently omits unknown ids. Compare the returned id set against the
   requested set and report the difference.

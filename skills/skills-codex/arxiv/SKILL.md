@@ -21,6 +21,7 @@ Search topic or arXiv paper ID: $ARGUMENTS
 > - `/arxiv "2301.07041" - download` - download a specific paper by ID
 > - `/arxiv "query" - dir: literature/` - save PDFs to a custom directory
 > - `/arxiv "query" - download: all` - download all result PDFs
+> - `/arxiv "query" - since: 2025` - only papers first submitted on or after this date
 
 ## Workflow
 
@@ -33,6 +34,10 @@ Parse `$ARGUMENTS` for directives:
 - **`- dir: PATH`**: override PAPER_DIR (e.g., `- dir: literature/`)
 - **`- download`**: download the first result's PDF after listing
 - **`- download: all`**: download PDFs for all results
+- **`- since: DATE`**: keep only papers first submitted on or after `DATE`
+  (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`, e.g. `- since: 2025`). The arXiv server
+  applies it as a `submittedDate` range, so results stay relevance-ranked among
+  recent papers. Ignored for arXiv ID lookups.
 
 If the argument matches an arXiv ID pattern (`YYMM.NNNNN` or `category/NNNNNNN`), skip the search and go directly to Step 3.
 
@@ -57,17 +62,28 @@ ARXIV_FETCHER=""
 python3 "$ARXIV_FETCHER" search "QUERY" --max MAX_RESULTS
 ```
 
+With a `- since:` directive, append `--since DATE`.
+
 **If `$ARXIV_FETCHER` is empty** (Policy D1 cascade), fall back to inline Python:
 
 ```bash
 python3 - <<'PYEOF'
 import json
+import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
 NS = "http://www.w3.org/2005/Atom"
-query = urllib.parse.quote("QUERY")
+since = ""  # the "- since:" value (YYYY, YYYY-MM or YYYY-MM-DD); "" when not given
+search = "QUERY"
+if since:
+    m = re.fullmatch(r"(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?", since)
+    if not m:
+        raise SystemExit(f"since must be YYYY, YYYY-MM or YYYY-MM-DD, got {since!r}")
+    lower = f"{m[1]}{m[2] or '01'}{m[3] or '01'}0000"
+    search = f"({search}) AND submittedDate:[{lower} TO 299912312359]"
+query = urllib.parse.quote(search)
 url = (f"http://export.arxiv.org/api/query"
        f"?search_query={query}&start=0&max_results=MAX_RESULTS"
        f"&sortBy=relevance&sortOrder=descending")

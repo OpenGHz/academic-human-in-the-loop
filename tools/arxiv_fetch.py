@@ -12,13 +12,14 @@ Examples
 --------
 python3 tools/arxiv_fetch.py search "attention mechanism" --max 10
 python3 tools/arxiv_fetch.py search "id:2301.07041" --max 1
-python3 tools/arxiv_fetch.py search "object memory robot" --max 10 --sort submittedDate
+python3 tools/arxiv_fetch.py search "object memory robot" --max 10 --since 2025
 python3 tools/arxiv_fetch.py download 2301.07041 --dir papers
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -85,19 +86,48 @@ def _looks_like_arxiv_id(value: str) -> bool:
     return bool(_NEW_STYLE_ID_RE.match(value) or _OLD_STYLE_ID_RE.match(value))
 
 
+_SINCE_RE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+_SUBMITTED_UPPER = "299912312359"
+
+
+def _since_bound(since: str) -> str:
+    """Turn ``YYYY`` / ``YYYY-MM`` / ``YYYY-MM-DD`` into arXiv's ``YYYYMMDDHHMM`` lower bound."""
+    match = _SINCE_RE.match(since.strip())
+    if not match:
+        raise ValueError(f"since must be YYYY, YYYY-MM or YYYY-MM-DD, got {since!r}")
+    year, month, day = match.group(1), match.group(2) or "01", match.group(3) or "01"
+    try:
+        datetime.date(int(year), int(month), int(day))
+    except ValueError:
+        raise ValueError(f"since is not a calendar date: {since!r}") from None
+    return f"{year}{month}{day}0000"
+
+
+def _since_arg(value: str) -> str:
+    try:
+        _since_bound(value)
+    except ValueError as e:
+        raise argparse.ArgumentTypeError(str(e)) from None
+    return value
+
+
 def _api_url(
     query: str,
     max_results: int,
     start: int,
     sort_by: str = "relevance",
     sort_order: str = "descending",
+    since: str | None = None,
 ) -> str:
     """Build the arXiv API URL for a search query or specific ID lookup.
 
     ``sort_by`` accepts the arXiv API values ``relevance``,
     ``submittedDate``, or ``lastUpdatedDate``; ``sort_order`` is
-    ``descending`` or ``ascending``. Sorting is ignored for direct
-    ``id:`` / bare-ID lookups (the API does not sort an ``id_list`` query).
+    ``descending`` or ``ascending``. ``since`` (``YYYY[-MM[-DD]]``) keeps
+    only papers first submitted on or after that date: the arXiv server
+    applies it as a ``submittedDate`` range, so it composes with any sort.
+    Sorting and ``since`` are ignored for direct ``id:`` / bare-ID lookups
+    (the API neither sorts nor filters an ``id_list`` query).
     """
     query = query.strip()
     if query.startswith("id:"):
@@ -105,6 +135,9 @@ def _api_url(
     elif _looks_like_arxiv_id(query):
         params = {"id_list": _normalize_id(query)}
     else:
+        if since:
+            # Parentheses keep an OR inside the user's query from escaping the date range.
+            query = f"({query}) AND submittedDate:[{_since_bound(since)} TO {_SUBMITTED_UPPER}]"
         params = {
             "search_query": query,
             "start": start,
@@ -206,11 +239,14 @@ def search(
     start: int = 0,
     sort_by: str = "relevance",
     sort_order: str = "descending",
+    since: str | None = None,
 ) -> list[dict]:
     """Search arXiv and return a list of paper dictionaries.
 
-    Pass ``sort_by="submittedDate"`` for a recency sweep (newest first) —
-    relevance sort otherwise buries brand-new papers.
+    For a recency sweep keep the relevance sort and pass ``since`` (e.g.
+    ``"2025"``): the date range is applied by the arXiv server, so a new
+    on-topic paper is found even when an unfiltered relevance search would
+    rank it below ``max_results``.
     """
     url = _api_url(
         query,
@@ -218,6 +254,7 @@ def search(
         start=start,
         sort_by=sort_by,
         sort_order=sort_order,
+        since=since,
     )
     root = _fetch_atom(url)
     return [_parse_entry(entry) for entry in root.findall(f"{{{_ATOM_NS}}}entry")]
@@ -315,13 +352,23 @@ def _build_parser() -> argparse.ArgumentParser:
             choices=("relevance", "submittedDate", "lastUpdatedDate"),
             default="relevance",
             help="Sort order: relevance (default), submittedDate (newest "
-                 "first — use for recency sweeps), or lastUpdatedDate.",
+                 "first), or lastUpdatedDate. For recency sweeps prefer "
+                 "relevance plus --since.",
         )
         p.add_argument(
             "--sort-order",
             choices=("descending", "ascending"),
             default="descending",
             help="Sort direction (default: descending).",
+        )
+        p.add_argument(
+            "--since",
+            type=_since_arg,
+            default=None,
+            metavar="YYYY[-MM[-DD]]",
+            help="Only papers first submitted on or after this date. The "
+                 "arXiv server filters by submittedDate, so it combines with "
+                 "the relevance sort. Ignored for ID lookups.",
         )
 
     search_parser = subparsers.add_parser("search", help="Search arXiv papers")
@@ -364,6 +411,7 @@ def main(argv: list[str] | None = None) -> int:
             start=args.start,
             sort_by=args.sort_by,
             sort_order=args.sort_order,
+            since=args.since,
         )
         print(json.dumps(results, ensure_ascii=False, indent=2))
         return 0

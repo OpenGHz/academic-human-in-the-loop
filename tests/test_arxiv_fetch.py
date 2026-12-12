@@ -247,6 +247,61 @@ def test_user_agent_no_contact_when_env_unset(monkeypatch):
     assert "mailto:" not in (ua or "")
 
 
+# ---- --since date filter -------------------------------------------------
+
+def _query_params(url: str) -> dict:
+    import urllib.parse
+    return dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+
+
+@pytest.mark.parametrize(
+    ("since", "bound"),
+    [("2025", "202501010000"), ("2026-06", "202606010000"), ("2026-06-15", "202606150000")],
+)
+def test_since_becomes_server_side_submitted_date_range(since, bound):
+    mod = load_module()
+    params = _query_params(mod._api_url("ti:stereo OR ti:disparity", 5, 0, since=since))
+
+    # Parenthesised so the OR stays inside the date range.
+    assert params["search_query"] == (
+        f"(ti:stereo OR ti:disparity) AND submittedDate:[{bound} TO 299912312359]"
+    )
+    assert params["sortBy"] == "relevance"
+
+
+def test_no_since_leaves_query_untouched():
+    mod = load_module()
+    params = _query_params(mod._api_url("ti:stereo", 5, 0))
+    assert params["search_query"] == "ti:stereo"
+
+
+@pytest.mark.parametrize("query", ["2509.14933", "id:2509.14933"])
+def test_since_is_ignored_for_id_lookups(query):
+    mod = load_module()
+    params = _query_params(mod._api_url(query, 1, 0, since="2026"))
+    assert params == {"id_list": "2509.14933"}
+
+
+@pytest.mark.parametrize("since", ["26", "2026-13", "2026-02-30", "2026/06", "since 2026"])
+def test_invalid_since_is_rejected(since):
+    mod = load_module()
+    with pytest.raises(ValueError):
+        mod._since_bound(since)
+    with pytest.raises(SystemExit):
+        mod._build_parser().parse_args(["search", "q", "--since", since])
+
+
+def test_cli_passes_since_to_the_request(monkeypatch, capsys):
+    mod = load_module()
+    seen = _capture_urlopen(monkeypatch, mod, [VALID_XML])
+
+    assert mod.main(["search", "ti:stereo", "--since", "2025"]) == 0
+
+    params = _query_params(seen["requests"][0].full_url)
+    assert params["search_query"] == "(ti:stereo) AND submittedDate:[202501010000 TO 299912312359]"
+    capsys.readouterr()
+
+
 # ---- download() retry behavior -------------------------------------------
 
 _FAKE_PDF = b"%PDF-1.4\n" + b"x" * 20_000  # > _MIN_PDF_BYTES
