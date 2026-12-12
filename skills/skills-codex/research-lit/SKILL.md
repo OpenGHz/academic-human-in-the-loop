@@ -208,7 +208,10 @@ An idea doc that is already structured and tracked in the project is cited as is
   `COMPLETE / TRUNCATED / SOURCE-GAP / NONE-YET` with fetched/expected counts. An empty
   citer list is not proof of zero citers — fall back to an author-line or name-stem query.
 - **Recency sweep**: relevance sort buries new papers, and `--sort submittedDate` is
-  unreliable — prefer a year-filtered relevance query.
+  unreliable — keep the relevance sort and filter by date on the server:
+  `arxiv_fetch.py search "<terms>" --since <thisyear-1>`, OpenAlex / S2
+  `search --year <thisyear-1>-`. A year typed into the query matches text, not the
+  submission date.
 - **Failures are loud**: a source error is a coverage gap, not a zero-hit result. Never
   count a round with a failed source as saturated. Execution rules — per-source pacing,
   `Retry-After`, arXiv title/version matching, S2/OpenAlex 429 semantics, HTML-vs-PDF
