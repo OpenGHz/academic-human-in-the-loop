@@ -102,6 +102,9 @@ I was expecting a `,' or a `}'---line 15 of references.bib
 **`\crefname` undefined for custom theorem types:**
 → Ensure `\crefname{assumption}{Assumption}{Assumptions}` and similar are in the preamble after `\newtheorem{assumption}`.
 
+**Underfull `\vbox` in a column carrying a float:**
+→ Do not just add `\vspace` pad to that float. Estimate the gap first: under one line, the float's pad can absorb it; several lines, the column break is misplaced and an upstream height change is the cause. Follow [`references/underfull-vbox.md`](references/underfull-vbox.md) — pad sweeps, flow calibration, line-gap measurement, and what to verify in every build variant.
+
 ### Step 4: Iterative Fix Loop
 
 ```
@@ -148,6 +151,12 @@ grep -c "LaTeX Warning.*undefined" compile.log
 
 # Check for missing citations
 grep -c "Citation.*undefined" compile.log
+
+# Check layout warnings — report counts, don't silently ignore them
+grep -c 'Underfull \\vbox' compile.log
+grep -c 'Overfull \\vbox' compile.log
+grep -c 'Overfull \\hbox' compile.log
+grep -c 'Float too large' compile.log
 ```
 
 ### Step 6: Page Count Verification
