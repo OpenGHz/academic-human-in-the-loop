@@ -86,7 +86,9 @@ What it does:
   3. Adds bibliography side-files bibtex needs but .fls never lists:
      the .bib from \\bibliography{...} and the .bst from $MAIN.blg.
   4. Copies all of it into a clean staging dir, DEREFERENCING symlinks
-     (arXiv ignores symlinks) and preserving the directory layout.
+     (arXiv ignores symlinks) and preserving the directory layout. A file
+     reached above the paper dir (../figures/x.tex via \\input@path) is
+     staged with the leading ../ dropped (figures/x.tex).
   5. Unless --no-verify, recompiles the staged copy in isolation
      (pdflatex → bibtex → pdflatex × 2) and fails if it does not build.
   6. Archives the staging dir to the output file.
@@ -183,13 +185,28 @@ DROP_EXT_RE='\.(aux|log|out|fls|fdb_latexmk|blg|synctex\.gz|run\.xml|bcf|toc|lof
 # main output, handled by the OUTPUT/INPUT split, while the regex above would
 # also strip figure PDFs. Guard that below by exempting INPUT .pdf figures.
 
-declare -A SEEN=()
-FILES=()
+declare -A SEEN=()   # package path -> source path (relative to PAPER_DIR)
+FILES=()             # package paths, in discovery order
+REMAPPED=()
 add_file() {
-  local rel="$1"
-  [[ -n "$rel" && -z "${SEEN[$rel]:-}" ]] || return 0
-  SEEN[$rel]=1
-  FILES+=("$rel")
+  local src="$1" dst="$1"
+  [[ -n "$src" ]] || return 0
+  # A file above the paper dir (e.g. ../figures/t.tex, found through
+  # \input@path{{../}} or \graphicspath{{../}}) cannot keep its path: ../ would
+  # point outside the package. Stage it with the leading ../ dropped, where
+  # LaTeX's plain-name lookup finds it before trying the search path. If the
+  # source names it some other way, the clean-room verify below fails.
+  while [[ "$dst" == ../* ]]; do dst="${dst#../}"; done
+  if [[ "$dst" == */../* || "$dst" == */.. ]]; then
+    err "Cannot stage $src: the path still leaves the package after dropping leading ../"; exit 1
+  fi
+  if [[ -n "${SEEN[$dst]:-}" ]]; then
+    [[ "${SEEN[$dst]}" == "$src" ]] && return 0
+    err "Two inputs would land on the same package path $dst: ${SEEN[$dst]} and $src"; exit 1
+  fi
+  SEEN[$dst]="$src"
+  FILES+=("$dst")
+  [[ "$dst" == "$src" ]] || REMAPPED+=("$src -> $dst")
 }
 
 while IFS= read -r line; do
@@ -238,16 +255,24 @@ fi
 
 [[ ${#FILES[@]} -gt 0 ]] || { err "No files collected; aborting."; exit 1; }
 info "Collected ${#FILES[@]} source files for the package."
+if [[ ${#REMAPPED[@]} -gt 0 ]]; then
+  info "From outside the paper dir, staged inside the package:"
+  for m in "${REMAPPED[@]}"; do say "  $m"; done
+fi
 
 # ---------- 4. stage into a clean, symlink-free directory ---------------
-STAGING="$(mktemp -d "${TMPDIR:-/tmp}/arxiv_${MAIN}.XXXXXX")"
-cleanup() { [[ $KEEP_STAGING -eq 0 ]] && rm -rf "$STAGING"; }
+# The package sits alone in its own temp dir, so during the verify a ../ lookup
+# finds nothing rather than whatever happens to be in $TMPDIR.
+STAGING_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/arxiv_${MAIN}.XXXXXX")"
+STAGING="$STAGING_ROOT/pkg"
+mkdir "$STAGING"
+cleanup() { [[ $KEEP_STAGING -eq 0 ]] && rm -rf "$STAGING_ROOT"; }
 trap cleanup EXIT
 
 for rel in "${FILES[@]}"; do
   mkdir -p "$STAGING/$(dirname "$rel")"
   # -L dereferences symlinks so the real bytes land in the package.
-  cp -L "$PAPER_DIR/$rel" "$STAGING/$rel"
+  cp -L "$PAPER_DIR/${SEEN[$rel]}" "$STAGING/$rel"
 done
 
 # Hard guarantee: no symlinks survived into the package.
