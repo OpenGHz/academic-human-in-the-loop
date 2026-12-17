@@ -118,43 +118,11 @@ link it to Step 7.
 
 ### 3. De-anonymize and order authors (camera-ready)
 
-Replace the anonymous `\author{...}` block with the real author list. Conventions that keep
-this correct and consistent:
-
-- **Order exactly as the user specifies**, including relative positions ("倒数第三" = third from
-  last). Recount from the end after each insertion to confirm.
-- **Number affiliations by order of first appearance** ($^{1}$, $^{2}$, …).
-- **Co-first authors share one mark** (e.g., `*`), **co-corresponding share another** (e.g., `\dag`).
-  Use the venue template's author-note mechanism; where `\thanks` is supported, add
-  `\thanks{*Equal contribution; \dag Corresponding Author.}`. IEEEtran conference mode disables
-  `\thanks` by default; enable it with `\IEEEoverridecommandlockouts` only when the venue template
-  permits these footnotes.
-- **Group emails by shared domain** following the project's house style
-  (e.g., `\{ghz23,jyf23,chenzx24\}@mails.tsinghua.edu.cn`).
-- **Keep author information tidy within the venue template's layout.** In an affiliation footnote,
-  keep an email group together with `\mbox{...}` only if it fits the available line width; split
-  longer groups. For an IEEEtran `\thanks` with a 1em first-line indent, putting
-  `\hangindent=1em\hangafter=1\raggedright` at its start and `\newline` before the emails can align
-  continuation lines and separate the emails. Use this hanging, ragged-right style only when
-  consistent with the venue template.
-- **Pull every name/affiliation/email from the provided source** (e.g., `authors.json`) and verify
-  each email maps to the right person. Watch for near-duplicate names (e.g., "Lei Han" vs "Lei Hao").
-  Write the email text with a short script that reads the source and emits the LaTeX, and check it
-  with a script that compares the source against the `.tex` and the PDF text. Do not retype
-  addresses you have read: some environments show emails to the model as placeholders, so a
-  retyped address can look right to you and still be wrong in the file.
-
-After editing, **recompile and read the author line back from the PDF** (`pdftotext -f 1 -l 1`)
-to confirm marks, affiliation numbers, and emails render correctly. Text read-back does not
-establish layout, so also:
-
-- check the log for `Overfull \hbox` associated with the title, author information, or footnotes.
-  In IEEEtran conference mode, author rows do not wrap automatically; use `\\` between names if a
-  row overflows. For other classes or modes, follow the template's author-layout commands;
-- recheck the page count against the venue limit in the required final template, since author
-  information can take additional space on page 1;
-- render page 1 (`pdftoppm -f 1 -l 1 -r 150 -png main.pdf page1`) and inspect the byline,
-  affiliations, and footnotes.
+Replace the anonymous `\author{...}` block with the real author list. The shared rules — order,
+affiliation numbering, co-first / co-corresponding marks, email grouping, layout tidiness, the
+`authors.json` source-of-truth script, and the PDF read-back and page-1 checks — live in
+[`../shared-references/author-block.md`](../shared-references/author-block.md). Read it before
+editing; the same block is what `/arxiv-metadata` later extracts for the arXiv Authors field.
 
 ### 4. Apply the directly-fixable review items (the ✅ bucket)
 
@@ -207,12 +175,15 @@ carries a TODO link is dangerous precisely because it looks ready to paste into 
 so the file must not exist until the question is resolved (link provided, or explicitly declined —
 see Step 7). If the paper makes no open-source promise, there is nothing to wait on; proceed.
 
-Convert the paper's abstract to what the venue's abstract box renders (see the reference). RAS/PaperCept
-takes plain text and recognizes only `<b> <i> <sub> <sup>`, truncating the excess. OpenReview (RSS)
-renders TeX math and Markdown, so math stays as `$...$` there (`references/rss.md` §5).
-Transformations:
+Run the shared extraction and cleaning pipeline in
+[`../shared-references/abstract-field.md`](../shared-references/abstract-field.md) first: extract the
+text between `\begin{abstract}` and `\end{abstract}`, strip `\cite`/`\ref`/`\label`/comments,
+`\url{X}` → bare URL, font and spacing commands, expand custom macros, unescape `\%` and friends
+outside math, emit one paragraph, and count characters and words. Then apply what the venue's
+abstract box renders (see the reference). RAS/PaperCept takes plain text and recognizes only
+`<b> <i> <sub> <sup>`, truncating the excess. OpenReview (RSS) renders TeX math and Markdown, so math
+stays as `$...$` there (`references/rss.md` §5).
 
-- `\url{X}` → bare `X`; strip `\cite{}`, `\label{}`, comments.
 - Math/markup, for PaperCept → allowed tags: `$F_{ext}$` → `F<sub>ext</sub>`, `$x^2$` → `x<sup>2</sup>`,
   `\textbf{}` → `<b>`, `\emph{}`/`\textit{}` → `<i>`. If the abstract has no math/markup, the
   result is just clean prose with no tags.
