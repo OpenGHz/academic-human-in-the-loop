@@ -115,6 +115,13 @@ If anonymous or absent: **stop and ask the user for the real author list.** Do N
 
 and continue with the remaining fields.
 
+When the author block itself is missing, anonymous, or wrong (wrong order, a dropped author, a
+bad email), do not patch the name string here. The paper's `\author{...}` block is the source of
+truth, and arXiv takes the authors in its order: have the block written or corrected first per
+[`../shared-references/author-block.md`](../shared-references/author-block.md) (order, marks,
+affiliations, `authors.json` source-of-truth script, page-1 checks), then re-run this extraction.
+This skill stays read-only on the paper.
+
 When a real author list exists:
 
 State the head count and institution count in one line above the field, so the user can
@@ -152,6 +159,8 @@ Warn (do not block) if a cleaned name still contains a digit, `@`, or a stray sy
 
 Extract everything between `\begin{abstract}` and `\end{abstract}`. **Omit the literal word "Abstract"** — arXiv adds its own heading.
 
+Run the shared cleaning pipeline in [`../shared-references/abstract-field.md`](../shared-references/abstract-field.md) first: removing `\cite`/`\ref`/`\label`/comments, `\url{X}` → bare URL, font and spacing commands, unescaping `\%`/`\&`/`\_`/`\#`/`\$` outside math, expanding custom macros, single-paragraph output, and length counting. The rules below are arXiv-specific and override or add to it.
+
 **Hard length gate** — check this first, because it can invalidate all other work on the field:
 
 ```bash
@@ -161,22 +170,7 @@ printf '%s' "$CLEANED_ABSTRACT" | wc -m
 
 Over 1920 → mark the field `BLOCKED`, report the actual count and the overage (`2104 chars — cut 184`). Do not silently truncate; cutting an abstract is an authorial decision. Offer to hand it to `/paper-writing-polish-loop` or `/paper-write` for a principled trim.
 
-**Must remove** (these render literally or are explicitly unprocessed):
-
-| Pattern | Action | Why |
-|---|---|---|
-| `\cite{}`, `\citep{}`, `\citet{}` | delete, repair surrounding grammar | no bibliography in the metadata field |
-| `\ref{}`, `\cref{}`, `\autoref{}` | delete, or inline the literal number | no cross-ref resolution |
-| `\label{}` | delete | |
-| `\footnote{}` | delete, or inline if load-bearing | |
-| `%` comments | delete to end of line | |
-| `\%`, `\&`, `\_`, `\#`, `\$` **outside** `$...$` | → plain `%`, `&`, `_`, `#`, `$` | the abstract field is plain text, not a TeX document; the backslash survives verbatim (a literal `69-88\%` is what readers see) |
-| `\em`, `\it`, `\textbf{}`, `\emph{}`, `\textit{}`, `\texttt{}` | → contents | arXiv: font commands *"will not be processed"* |
-| `~`, `\,`, `\ ` (backslash-space) | → plain space | arXiv names these spacing TeX-isms explicitly |
-| `\\`, `\newline`, `\par` | → plain space | see line-break rules below |
-| Custom preamble macros | **expand inline** | arXiv has no preamble |
-
-**Must keep:**
+**Must keep** (those the shared plain-text stripping would otherwise remove):
 - Inline math `$...$` — *"Some TeX commands are supported via MathJax"*
 - TeX accent commands — permitted in this field
 - Escapes **inside** `$...$` (MathJax processes them there) — e.g. `$50\%$` is fine, but prefer moving the percent outside the math
@@ -189,16 +183,7 @@ Over 1920 → mark the field `BLOCKED`, report the actual count and the overage 
 - *"Do not start lines with whitespace (spaces, tabs, etc.)"* — except deliberately, to block auto-wrapping (e.g. for a small table of contents).
 - Practical guidance: emit **one single paragraph with no leading whitespace on any line**. That is what a normal paper abstract wants.
 
-**Custom-macro sweep.** The step most people skip, and the most common arXiv metadata defect. List every macro the preamble defines, then check the abstract for each:
-
-```bash
-# Macro names defined in the preamble (and math_commands.tex if present)
-grep -hoE '\\(newcommand|renewcommand|def|DeclareMathOperator)\*?\{?\\([A-Za-z]+)' \
-  "$PAPER_DIR"/main.tex "$PAPER_DIR"/math_commands.tex 2>/dev/null \
-  | grep -oE '\\[A-Za-z]+$' | sort -u
-```
-
-Expand every hit inline. If a macro appears in the abstract and cannot be expanded (depends on a package), flag it — never ship a literal `\ourmethod` to arXiv. This mirrors arXiv's own title guidance to spell out `\nlsm` as "Nonlinear Sigma Models".
+**Custom-macro sweep.** The shared reference gives the sweep command; on arXiv the sweep is mandatory — there is no preamble, and a literal `\ourmethod` in a published abstract is the most common arXiv metadata defect. Expand every hit inline; if a macro cannot be expanded (depends on a package), flag it. This mirrors arXiv's own title guidance to spell out `\nlsm` as "Nonlinear Sigma Models".
 
 **Cross-references** to other arXiv papers: use `arXiv:YYMM.NNNNN` so arXiv auto-links.
 
@@ -221,11 +206,11 @@ grep -rhcE '\\begin\{figure\*?\}' "$PAPER_DIR"/main.tex "$PAPER_DIR"/sections/*.
 grep -rhcE '\\begin\{table\*?\}' "$PAPER_DIR"/main.tex "$PAPER_DIR"/sections/*.tex 2>/dev/null | awk '{s+=$1} END {print s}'
 ```
 
-**Venue status** — read it, do not assume:
-- Style package (`corl_2026`, `neurips_2025`, `icml2025`, `IEEEtran`) names the target venue.
-- `NARRATIVE_REPORT.md` `## Target Venue` or `PAPER_PLAN.md` if present.
-- Phrasing by actual status: `Accepted at CoRL 2026` (only if genuinely accepted) / `Submitted to CoRL 2026` / `Under review` / `Preprint`.
-- **Never write "Accepted" without the user's explicit confirmation.** A false acceptance claim is a real problem, and arXiv notes these details *are not editable after announcement*.
+**Venue status** — state only what the record shows:
+- What the source names is a *target*: the style package (`corl_2026`, `neurips_2025`, `icml2025`, `IEEEtran`), a header comment ("initial submission", "RAS conference format"), `NARRATIVE_REPORT.md` `## Target Venue`, or `PAPER_PLAN.md`. A build format or planned venue says where the paper is aimed, not that it was sent.
+- Submission and acceptance come from the user or a submission record (decision letter, OpenReview / PaperCept status, acknowledgement mail). Without one, write no venue status at all — the page and figure counts stand alone — and put the target venue in Warnings.
+- Phrasing by confirmed status: `Accepted at CoRL 2026` / `Submitted to CoRL 2026` / `Under review` / `Preprint`.
+- **State "Accepted" and "Submitted" only on the user's word or on a record.** arXiv notes these details *are not editable after announcement*.
 
 **Also belongs here:**
 - Author roles arXiv bars from the Authors field: `Appendix by Jane Smith`, `Editor: ...`
@@ -245,8 +230,10 @@ If the paper is anonymous, a project URL is probably an anonymized placeholder �
 Example assembled Comments:
 
 ```
-8 pages main text, 22 pages total, 6 figures, 4 tables. Submitted to CoRL 2026. Project page: https://example.github.io/proj
+8 pages main text, 22 pages total, 6 figures, 4 tables. Project page: https://example.github.io/proj
 ```
+
+Append a venue status before the project page only once the user or a record confirms it.
 
 ### Step 6: Report-no, Journal-ref, DOI
 
@@ -342,7 +329,7 @@ Length: <N> / 1920 characters <— ⚠️ BLOCKED: over hard limit, cut <N-1920>
 ## Comments
 
 ```
-<N pages main text, M pages total, F figures, T tables. <venue status>. Project page: <url> .>
+<N pages main text, M pages total, F figures, T tables. <venue status, only if confirmed>. Project page: <url> .>
 ```
 
 ## Report-no
@@ -391,7 +378,7 @@ I.2.9; I.2.6
 
 1. Non-ASCII character at sections/0_abstract.tex:12 — curly quote `“` → convert to `"`.
 2. Abstract contains unexpanded macro `\ourmethod` (sections/0_abstract.tex:8) — expand before pasting.
-3. Venue status inferred as "Submitted to CoRL 2026" from `\usepackage{corl_2026}`. Confirm before submitting — do not claim acceptance if not accepted.
+3. Target venue read as CoRL 2026 from `\usepackage{corl_2026}`; no submission record, so Comments carries no venue status. Add `Submitted to CoRL 2026.` once the user confirms the paper was sent.
 4. Affiliations found in source but omitted from the Authors field. Say the word to re-add them in arXiv's parenthesized format.
 
 ## Transformations applied
@@ -429,7 +416,7 @@ If a field is blocked, ask the blocking question inline so the user can resolve 
 - **ASCII-only, and the direction is Unicode → TeX.** `\'e` in the source is already correct; leave it. A literal `é` is what needs converting. Getting this backwards is the single easiest way to produce a "Bad character(s) in field" rejection.
 - **1920 characters is a hard gate.** arXiv: *"abstracts longer than 1920 characters will not be accepted."* Block, report the overage, and let the user decide the cut. Never silently truncate.
 - **Never invent an author list.** If the paper is anonymized, block and ask. Do not infer from `git log`, `.bib` self-citations, or filesystem ownership. arXiv refuses anonymous submissions and treats identity misrepresentation as grounds for permanent suspension.
-- **Never claim acceptance.** Infer venue *targeting* from the style package; the words "Accepted at" require the user's explicit confirmation. Default to `Submitted to X` or `Preprint`. arXiv notes Comments is not editable after announcement.
+- **Venue status comes from evidence, not from the build.** A style package, header comment, or `PAPER_PLAN.md` names a *target* venue; "Submitted to X" and "Accepted at X" need the user's confirmation or a submission record. Otherwise leave venue status out of Comments and carry the target venue in Warnings. arXiv notes Comments is not editable after announcement.
 - **Expand every custom macro.** arXiv has no preamble. A literal `\ourmethod` in a published abstract is the most common arXiv metadata defect.
 - **Unescape `\%` (and `\&`, `\_`, `\#`) outside math.** The abstract field is plain text, not a compiled document — only `$...$` reaches MathJax. `69-88\%` ships the backslash to the reader. Same failure mode as an unexpanded macro: correct in the paper source, wrong in the field.
 - **Affiliations are allowed, not banned.** Strip the LaTeX *markup*, then offer arXiv's parenthesized numbered format. Do not silently drop affiliation information the author put in the paper.
