@@ -55,6 +55,7 @@
 #                          auto-review-loop is installed.
 #   --gitignore            write a `.gitignore` (`*`) into the generated
 #                          .aris/ and .claude/skills/ dirs so git ignores them;
+#                          on the codex platform, .aris/ and .agents/skills/;
 #                          in .github/agents/ only the deployed Copilot profile
 #                          links are listed (an existing user-written
 #                          .gitignore is left alone)
@@ -190,7 +191,7 @@ while [[ $# -gt 0 ]]; do
         --add-new)           FORWARDED_ARGS+=("$1"); NEW_POLICY="add"; shift ;;
         --skip-new)          FORWARDED_ARGS+=("$1"); NEW_POLICY="skip"; shift ;;
         --list-groups)       FORWARDED_ARGS+=("$1"); LIST_GROUPS=true; shift ;;
-        --gitignore)         WRITE_GITIGNORE=true; CLAUDE_ONLY_FLAGS_USED+=("--gitignore"); shift ;;
+        --gitignore)         WRITE_GITIGNORE=true; FORWARDED_ARGS+=("--gitignore"); shift ;;
         --platform)
             PLATFORM_OVERRIDE="${2:?--platform requires codex|claude}"; shift 2 ;;
         --force)

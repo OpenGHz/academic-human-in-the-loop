@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -691,3 +692,98 @@ def test_role_copy_failure_keeps_skill_manifest_and_allows_retry(tmp_path: Path)
     assert not list((project / ".codex/agents").iterdir())
     run(cmd + ["--reconcile", "--skip-new"])
     assert (project / ".codex/agents/aris-fanout-leaf.toml").is_file()
+def test_install_aris_codex_creates_tools_symlink_and_removes_on_uninstall(tmp_path: Path) -> None:
+    repo = make_minimal_aris_repo(tmp_path)
+    (repo / "tools").mkdir()
+    (repo / "tools" / "helper.py").write_text("print('ok')\n")
+    project = tmp_path / "project"
+    project.mkdir()
+
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--quiet"])
+    link = project / ".aris" / "tools"
+    assert link.is_symlink()
+    assert link.resolve() == (repo / "tools").resolve()
+
+    # Reconcile is idempotent: same link, same inode.
+    inode = link.lstat().st_ino
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--reconcile", "--quiet"])
+    assert link.is_symlink() and link.lstat().st_ino == inode
+
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--uninstall", "--quiet"])
+    assert not link.is_symlink()
+
+
+def test_install_aris_codex_tools_symlink_leaves_user_paths_alone(tmp_path: Path) -> None:
+    repo = make_minimal_aris_repo(tmp_path)
+    (repo / "tools").mkdir()
+    project = tmp_path / "project"
+    project.mkdir()
+
+    existing = project / ".aris" / "tools"
+    existing.mkdir(parents=True)
+    marker = existing / "user.txt"
+    marker.write_text("mine\n")
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--quiet"])
+    assert not existing.is_symlink() and marker.read_text() == "mine\n"
+
+    shutil.rmtree(existing)
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    existing.symlink_to(other, target_is_directory=True)
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--reconcile", "--quiet"])
+    assert existing.is_symlink() and existing.resolve() == other.resolve()
+
+    # Uninstall must not remove a user-owned tools symlink.
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--uninstall", "--quiet"])
+    assert existing.is_symlink()
+
+
+def test_install_aris_codex_gitignore_flag(tmp_path: Path) -> None:
+    repo = make_minimal_aris_repo(tmp_path)
+    project = tmp_path / "project"
+    project.mkdir()
+
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--quiet"])
+    assert not (project / ".aris" / ".gitignore").exists()
+    assert not (project / ".agents" / "skills" / ".gitignore").exists()
+
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--reconcile", "--gitignore", "--quiet"])
+    for f in (project / ".aris" / ".gitignore", project / ".agents" / "skills" / ".gitignore"):
+        text = f.read_text()
+        assert "install_aris_codex.sh --gitignore" in text
+        assert text.splitlines()[-1] == "*"
+
+    # Existing user-written .gitignore is preserved.
+    user_gi = project / ".agents" / "skills" / ".gitignore"
+    user_gi.write_text("keep-me\n")
+    run(["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--reconcile", "--gitignore", "--quiet"])
+    assert user_gi.read_text() == "keep-me\n"
+    assert "(dry-run) write" not in run(
+        ["bash", str(INSTALL_SCRIPT), str(project), "--aris-repo", str(repo), "--reconcile", "--gitignore", "--dry-run", "--quiet"]
+    ).stdout
+
+
+def test_install_aris_sh_platform_codex_forwards_gitignore(tmp_path: Path) -> None:
+    repo = make_minimal_aris_repo(tmp_path)
+    (repo / "tools").mkdir()
+    project = tmp_path / "project"
+    project.mkdir()
+
+    res = run(
+        [
+            "bash",
+            str(REPO_ROOT / "tools" / "install_aris.sh"),
+            str(project),
+            "--aris-repo",
+            str(repo),
+            "--platform",
+            "codex",
+            "--gitignore",
+            "--quiet",
+        ]
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert (project / ".agents" / "skills" / "alpha").is_symlink()
+    assert (project / ".aris" / "tools").is_symlink()
+    assert "*" in (project / ".aris" / ".gitignore").read_text()
+    assert "*" in (project / ".agents" / "skills" / ".gitignore").read_text()

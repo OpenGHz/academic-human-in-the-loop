@@ -54,7 +54,7 @@ After Variant B, every helper invocation must be guarded:
 | | CC | Codex |
 |---|---|---|
 | Manifest filename | `installed-skills.txt` | `installed-skills-codex.txt` |
-| Symlink layer (`.aris/tools/...`) | yes (PR #174 / #192) | no — Codex install model is direct copy under `~/.codex/skills/`, no symlink |
+| Symlink layer (`.aris/tools/...`) | yes (PR #174 / #192) | yes — `install_aris_codex.sh` creates `.aris/tools` -> `<repo>/tools` (optional layer; global copy installs under `~/.codex/skills/` still fall back to the global pointer) |
 | Global-install layer (`~/.codex/skills/<name>/...`) | no | yes |
 | `cd "$(git rev-parse --show-toplevel)"` preamble | yes — guards subdir cwd | optional — Codex usually invokes from project root |
 | Global pointer file (`~/.aris/repo`) | yes (layer 4, #366) | yes — same file, read before the `~/.codex/skills/...` global-install layer |
