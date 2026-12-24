@@ -484,15 +484,24 @@ Plus a narrative summary of the landscape (3-5 paragraphs).
 
 If Zotero BibTeX was exported, include a `references.bib` snippet for direct use in paper writing.
 
-### Step 5: Save (if requested)
-- Save paper PDFs to `literature/` or `papers/`
-- Update related work notes in project memory
-- If Obsidian is available, optionally create a literature review note in the vault
+### Step 5: Persist the review
+
+**Standalone mode (default).** ALWAYS write the full Step 4 review to
+`literature/related_work.md` without waiting for a save request, creating
+`literature/` if needed. If that file covers a different topic, preserve it
+and use `literature/related_work_<topic-slug>.md` for the new review.
+
 - Persist the **coverage receipt** with the review — per-source queries/hits/status, the
   facet checklist, and snowball completeness
   ([`shared-references/literature-search-operations.md`](../shared-references/literature-search-operations.md) §6).
   A failed source stays visible as a gap rather than collapsing into an empty results
   section; a later reader cannot otherwise tell "nothing exists" from "the query died".
+- Tell the user which review path you wrote and include the brief's path if Step 0d wrote one.
+
+**Only when explicitly requested** (or when `ARXIV_DOWNLOAD = true`)
+- Save paper PDFs to `literature/` or `papers/`.
+- Update related work notes in project memory.
+- If Obsidian is available, optionally create a literature review note in the vault.
 
 If `— composed: <canonical-report-path>` is present, return/fold the table,
 landscape, and gaps into that report instead of writing a standalone literature

@@ -300,6 +300,18 @@ def test_non_degrading_skill_rules_are_documented() -> None:
         assert needle in text
 
 
+def test_research_lit_persists_standalone_reviews_in_both_skill_packs() -> None:
+    for skills in (MAIN_SKILLS, CODEX_SKILLS):
+        text = read(skills / "research-lit" / "SKILL.md")
+        step = text.split("### Step 5:", 1)[1].split("### Step 6:", 1)[0]
+        assert "Save (if requested)" not in step, skills
+        assert "ALWAYS write" in step and "standalone" in step, skills
+        assert "`literature/related_work.md`" in step, skills
+        assert "`literature/related_work_<topic-slug>.md`" in step, skills
+        assert "`— composed: <canonical-report-path>`" in step, skills
+        assert "`ARXIV_DOWNLOAD = true`" in step, skills
+
+
 def test_gemini_literature_search_uses_agy_in_both_skill_packs() -> None:
     for skills in (MAIN_SKILLS, CODEX_SKILLS):
         search = read(skills / "gemini-search" / "SKILL.md")
